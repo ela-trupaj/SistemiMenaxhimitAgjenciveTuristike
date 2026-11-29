@@ -14,8 +14,8 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
-    $ofertaId = (int)($_POST['oferta_id'] ?? 0);
-    $numriPersonave = (int)($_POST['numri_personave'] ?? 0);
+    $ofertaId = filter_var($_POST['oferta_id'] ?? null, FILTER_VALIDATE_INT);
+    $numriPersonave = filter_var($_POST['numri_personave'] ?? null, FILTER_VALIDATE_INT);
 
     if ($ofertaId <= 0 || $numriPersonave <= 0) {
         $error = 'Ju lutem plotësoni të dhënat saktë.';
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Kontrollimi i ofertes
             $stmt = $db->prepare("
-                SELECT id, kapaciteti
+                SELECT id, kapaciteti, cmimi
                 FROM ofertat
                 WHERE id = ?
                 AND statusi = 'Aktive'
@@ -60,14 +60,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Regjistrimi i rezervimit
             $stmt = $db->prepare("
                 INSERT INTO rezervimet
-                (perdoruesi_id, oferta_id, numri_personave, statusi)
-                VALUES (?, ?, ?, 'Ne pritje')
+                (perdoruesi_id, oferta_id, numri_personave, cmimi_per_person, statusi)
+                VALUES (?, ?, ?, ?, 'Ne pritje')
             ");
 
             $stmt->execute([
                 $clientId,
                 $ofertaId,
-                $numriPersonave
+                $numriPersonave,
+                $oferta['cmimi']
             ]);
 
             $db->commit();

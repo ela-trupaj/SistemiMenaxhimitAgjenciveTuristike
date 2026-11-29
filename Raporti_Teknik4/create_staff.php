@@ -33,6 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
         $errors[] = 'Shkruaj nje email te vlefshem.';
+    } elseif (!preg_match('/^[a-z0-9._-]{1,64}@staf\.com$/', $email)) {
+        $errors[] = 'Emaili duhet te perfundoje me @staf.com.';
     }
 
     if (strlen($password) < 12) {
@@ -47,9 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Kontrollo nese email-i ekziston
     if (!$errors) {
-        $stmt = $db->prepare(
-            'SELECT id FROM perdoruesit WHERE LOWER(email) = ? LIMIT 1'
-        );
+        $stmt = $db->prepare('SELECT id FROM perdoruesit WHERE LOWER(email) = ? LIMIT 1');
         $stmt->execute([$email]);
 
         if ($stmt->fetchColumn()) {
@@ -62,8 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt = $db->prepare(
                 'INSERT INTO perdoruesit
-                 (emri, mbiemri, email, fjalekalimi, roli_id)
-                 VALUES (?, ?, ?, ?, ?)'
+                (emri, mbiemri, email, fjalekalimi, roli_id)
+                VALUES (?, ?, ?, ?, ?)'
             );
 
             $stmt->execute([
@@ -84,31 +84,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-page_top('Shto Staf');
+page_top('Shto anëtar të stafit');
 ?>
 
 <div class="section-intro">
     <div>
         <div class="eyebrow dark">LUNÉA Voyages / STAFI</div>
         <h1>Shto anëtar të stafit</h1>
-        <p class="muted">Krijo një llogari të re për punonjësit e agjencisë.</p>
+        <p class="muted">Regjistro një anëtar të ri të stafit të agjencisë.</p>
     </div>
 
-    <a class="btn" href="dashboard.php">← Kthehu te Dashboard</a>
+    <a class="btn" href="dashboard.php">
+        <i class="bx bx-arrow-back"></i>
+        Kthehu te paneli
+    </a>
 </div>
 
 <div class="panel" style="max-width: 650px; padding: 30px;">
 
-    <h2>Të dhënat e stafit</h2>
-    <p class="muted">Plotëso formularin për të krijuar një llogari të re.</p>
+    <h2>Të dhënat e llogarisë</h2>
 
     <?php if ($errors): ?>
-        <div role="alert"
-            style="background: #fff0f0;
-                   color: #9b2020;
-                   padding: 15px;
-                   border-radius: 10px;
-                   margin: 20px 0;">
+        <div role="alert" style="background: #fff0f0; color: #9b2020; padding: 15px; border-radius: 10px; margin: 20px 0;">
             <?php foreach ($errors as $error): ?>
                 <p><?= e($error) ?></p>
             <?php endforeach; ?>
@@ -121,29 +118,30 @@ page_top('Shto Staf');
 
         <div style="margin: 20px 0;">
             <label for="emri">Emri dhe mbiemri</label>
-            <input id="emri" type="text" name="emri" value="<?= e($name) ?>" placeholder="P.sh. Staf LUNÉA Voyages" maxlength="100" required style="width: 100%; padding: 12px; margin-top: 8px;">
+            <input id="emri" type="text" name="emri" value="<?= e($name) ?>" placeholder="Vendosni emrin dhe mbiemrin" maxlength="100" required style="width: 100%; padding: 12px; margin-top: 8px;">
         </div>
 
         <div style="margin: 20px 0;">
-            <label for="email">Email</label>
-            <input id="email" type="email" name="email" value="<?= e($email) ?>" placeholder="staf@lunea.local" maxlength="190" required style="width: 100%; padding: 12px; margin-top: 8px;">
+            <label for="email">Adresa e emailit</label>
+            <input id="email" type="email" name="email" value="<?= e($email) ?>" placeholder="emri.mbiemri@staf.com" maxlength="73" pattern="[a-zA-Z0-9._\-]{1,64}@staf\.com" required style="width: 100%; padding: 12px; margin-top: 8px;">
         </div>
 
         <div style="margin: 20px 0;">
             <label for="fjalekalimi">Fjalëkalimi</label>
-            <input id="fjalekalimi" type="password" name="fjalekalimi" placeholder="Minimum 12 karaktere" minlength="12" maxlength="72" autocomplete="new-password" required style="width: 100%; padding: 12px; margin-top: 8px;">
+            <input id="fjalekalimi" type="password" name="fjalekalimi" placeholder="Të paktën 12 karaktere" minlength="12" maxlength="72" autocomplete="new-password" required style="width: 100%; padding: 12px; margin-top: 8px;">
         </div>
 
         <div style="margin: 20px 0;">
             <label for="konfirmo_fjalekalimin">Konfirmo fjalëkalimin</label>
-            <input id="konfirmo_fjalekalimin" type="password" name="konfirmo_fjalekalimin" placeholder="Përsërit fjalëkalimin" minlength="12" maxlength="72" autocomplete="new-password" required style="width: 100%; padding: 12px; margin-top: 8px;">
+            <input id="konfirmo_fjalekalimin" type="password" name="konfirmo_fjalekalimin" placeholder="Konfirmo fjalëkalimin" minlength="12" maxlength="72" autocomplete="new-password" required style="width: 100%; padding: 12px; margin-top: 8px;">
         </div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
             <button class="btn primary" type="submit" data-loading="Duke krijuar...">
-                <i class="bx bx-plus"></i>
+                <i class="bx bx-user-plus"></i>
                 Krijo llogarinë
             </button>
+
             <a class="btn" href="dashboard.php">Anulo</a>
         </div>
 

@@ -131,12 +131,12 @@ if ($method === 'POST' || $method === 'PATCH') {
     if ($method === 'PATCH') {
 
         $stmt = $db->prepare(
-            'SELECT id FROM ' . $entity . ' WHERE id = ?'
+            'SELECT * FROM ' . $entity . ' WHERE id = ?'
         );
 
         $stmt->execute([$id]);
 
-        if (!$stmt->fetch()) {
+        if (!($existing = $stmt->fetch())) {
             response(404, [
                 'success' => false,
                 'error'   => 'NOT_FOUND'
@@ -144,13 +144,20 @@ if ($method === 'POST' || $method === 'PATCH') {
         }
     }
 
+    unset($input['foto']);
+    if ($method === 'PATCH') {
+        $input = array_replace($existing, $input);
+        unset($input['foto']);
+    }
     // Validimi dhe ruajtja ne MySQL.
     $errors = persist_entity(
         $db,
         $entity,
         $entities[$entity]['fields'],
         $input,
-        $method === 'PATCH' ? $id : null
+        $method === 'PATCH' ? $id : null,
+        false,
+        $savedId
     );
 
     // Gabimet e validimit.
@@ -168,7 +175,7 @@ if ($method === 'POST' || $method === 'PATCH') {
             'success' => true,
             'message' => 'Ruajtur me sukses',
             'id'      => $method === 'POST'
-                ? (int) $db->lastInsertId()
+                ? $savedId
                 : $id
         ]
     );
@@ -186,13 +193,7 @@ if ($method === 'DELETE') {
 
     try {
 
-        $stmt = $db->prepare(
-            'DELETE FROM ' . $entity . ' WHERE id = ?'
-        );
-
-        $stmt->execute([$id]);
-
-        if ($stmt->rowCount() === 0) {
+        if (!delete_entity($db, $entity, $id)) {
             response(404, [
                 'success' => false,
                 'error'   => 'NOT_FOUND'
@@ -204,7 +205,7 @@ if ($method === 'DELETE') {
             'message' => 'Regjistri u fshi me sukses'
         ]);
 
-    } catch (PDOException $e) {
+    } catch (RuntimeException $e) {
 
         response(409, [
             'success' => false,

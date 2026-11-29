@@ -37,7 +37,7 @@ $stmt = $db->prepare("
         p.mbiemri,
         p.email,
         o.titulli AS oferta,
-        o.cmimi,
+        r.cmimi_per_person AS cmimi,
         o.data_nisjes,
         o.data_kthimit,
         d.emri AS destinacioni,

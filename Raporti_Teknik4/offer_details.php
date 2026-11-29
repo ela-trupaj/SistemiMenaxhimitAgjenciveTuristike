@@ -35,6 +35,23 @@ if (!$offer) {
 // Kontrollimi i statusit
 $isActive = $offer['statusi'] === 'Aktive';
 
+$stmt = $db->prepare(
+    'SELECT dita, titulli, pershkrimi 
+     FROM itineraret 
+     WHERE oferta_id = ? 
+     ORDER BY dita ASC'
+);
+
+$stmt->execute([$id]);
+$itinerary = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+//Llogaritja e  kohezgjatjes se udhetimit
+$departure = new DateTimeImmutable($offer['data_nisjes']);
+$arrival = new DateTimeImmutable($offer['data_kthimit']);
+
+$totalNights = $departure->diff($arrival)->days;
+$totalDays = $totalNights + 1;
+
 page_top('Detajet e ofertës');
 ?>
 
@@ -165,7 +182,71 @@ page_top('Detajet e ofertës');
         <p> <?= nl2br(e($offer['pershkrimi'] ?: 'Nuk ka përshkrim.')) ?> </p>
     </div>
 
-    <!-- Permbajtja e paketes -->
+<!-- Programi i udhetimit -->
+<div class="offer-details-section itinerary-section">
+
+    <div class="itinerary-section-head">
+        <h3>Programi i udhëtimit</h3>
+
+        <span class="itinerary-duration">
+            <i class="bx bx-calendar"></i>
+            <?= $totalDays ?> ditë · <?= $totalNights ?> net
+        </span>
+    </div>
+
+    <?php if ($itinerary): ?>
+
+        <div class="itinerary-timeline">
+
+            <?php foreach ($itinerary as $day): ?>
+
+                <?php
+                $dayDate = $departure->modify(
+                    '+' . ((int)$day['dita'] - 1) . ' days'
+                );
+                ?>
+
+                <div class="itinerary-timeline-item">
+
+                    <div class="itinerary-marker">
+                        <?= e($day['dita']) ?>
+                    </div>
+
+                    <div class="itinerary-day-content">
+
+                        <span class="itinerary-date">
+                            Dita <?= e($day['dita']) ?> ·
+                            <?= $dayDate->format('d.m.Y') ?>
+                        </span>
+
+                        <h4><?= e($day['titulli']) ?></h4>
+
+                        <p>
+                            <?= nl2br(e($day['pershkrimi'])) ?>
+                        </p>
+
+                    </div>
+                </div>
+
+            <?php endforeach; ?>
+
+        </div>
+
+    <?php else: ?>
+
+        <div class="itinerary-empty">
+            <i class="bx bx-calendar-event"></i>
+            <div>
+                <strong>Programi nuk është përcaktuar ende.</strong>
+                <p>Programi i udhëtimit mund të shtohet duke ndryshuar ofertën.</p>
+            </div>
+        </div>
+
+    <?php endif; ?>
+
+</div>
+
+<!-- Permbajtja e paketes -->
 <div class="offer-package-grid">
 
     <div class="offer-package included">

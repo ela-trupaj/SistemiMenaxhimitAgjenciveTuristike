@@ -1,25 +1,43 @@
-# API JSON — Raporti Teknik 2
+# Dokumentimi i API-së – LUNÉA Voyages
 
-API përdor **session cookie** të administratorit dhe për metodat që ndryshojnë të dhëna header-in `X-CSRF-Token`. Ky token merret nga `csrf()` në një faqe PHP të autentikuar. API nuk përdor bearer token. Për testim në Postman, importoni cookie-n e sesionit të browser-it dhe përdorni token-in CSRF të atij sesioni. Mos e ndani token-in me persona të tjerë.
+## Autentikimi dhe autorizimi
 
-| Metoda | Endpoint | Përgjigja |
+API përdor sesionin e administratorit për autentikim dhe autorizim.
+Për kërkesat që ndryshojnë të dhënat përdoret token-i CSRF
+përmes header-it `X-CSRF-Token`.
+
+## Entitetet
+
+- Destinacionet
+- Ofertat
+- Rezervimet
+- Pagesat
+
+## Endpoint-et
+
+| Metoda | Endpoint | Përshkrimi |
 |---|---|---|
-| GET | `/api/index.php?entity=ofertat` | 200, listë JSON |
-| GET | `/api/index.php?entity=rezervimet&id=1` | 200 ose 404 |
-| POST | `/api/index.php?entity=destinacionet` | 201 ose 422 |
-| PATCH | `/api/index.php?entity=rezervimet&id=1` | 200, 404 ose 422 |
-| DELETE | `/api/index.php?entity=ofertat&id=1` | 200, 404 ose 409 |
+| GET | `/api/index.php?entity=ofertat` | Lista e ofertave |
+| GET | `/api/index.php?entity=rezervimet&id=1` | Detajet e rezervimit |
+| POST | `/api/index.php?entity=destinacionet` | Shtimi i destinacionit |
+| PATCH | `/api/index.php?entity=rezervimet&id=1` | Përditësimi i rezervimit |
+| DELETE | `/api/index.php?entity=ofertat&id=1` | Fshirja e ofertës |
 
-Entitetet e lejuara: `destinacionet`, `ofertat`, `rezervimet`, `pagesat`.
+## Kodet e përgjigjeve HTTP
 
-Shembull POST (JSON):
-```json
-{"emri":"Prizren","shteti":"Kosovë","pershkrimi":"Destinacion kulturor"}
-```
+| Kodi | Përshkrimi |
+|---|---|
+| 200 | Kërkesa u realizua me sukses |
+| 201 | Rekordi u krijua me sukses |
+| 401 | Përdorues i paautentikuar |
+| 403 | Qasje e paautorizuar |
+| 404 | Rekordi ose entiteti nuk u gjet |
+| 409 | Konflikt me të dhënat ekzistuese |
+| 419 | Token CSRF i pavlefshëm |
+| 422 | Gabim gjatë validimit |
 
-Shembull PATCH për rezervim (duhen të gjitha fushat e formularit):
-```json
-{"perdoruesi_id":"1","oferta_id":"1","numri_personave":"2","statusi":"Konfirmuar"}
-```
+## Testimi
 
-Gabime: 401 (pa login), 403 (pa rol admin), 404 (entitet/ID i panjohur), 419 (CSRF), 422 (validim), 409 (rekord i lidhur). Kjo është API e demonstrimit të fazës së backend-it, jo një API publike.
+Testimi i API-së realizohet përmes Postman, duke përdorur
+cookie-n e sesionit dhe token-in CSRF të administratorit.
+Përgjigjet e API-së kthehen në formatin JSON.

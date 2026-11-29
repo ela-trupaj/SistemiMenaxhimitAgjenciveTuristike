@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Ky email është regjistruar më parë.';
 
             } else {
-                // Enkriptimi i fjalekalimit
+                // Hash
                 $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
                 // Regjistrimi i klientit ne databaze

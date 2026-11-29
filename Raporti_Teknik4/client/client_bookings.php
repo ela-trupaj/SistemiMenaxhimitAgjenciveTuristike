@@ -17,24 +17,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $rezervimiId = (int)($_POST['rezervimi_id'] ?? 0);
 
     try {
+        $db->beginTransaction();
+        $lock = $db->prepare('SELECT id FROM rezervimet WHERE id = ? AND perdoruesi_id = ? FOR UPDATE');
+        $lock->execute([$rezervimiId, $clientId]);
+        $lock->fetch();
         $stmt = $db->prepare("
             UPDATE rezervimet
             SET statusi = 'Anuluar'
             WHERE id = ?
             AND perdoruesi_id = ?
             AND statusi = 'Ne pritje'
+            AND NOT EXISTS (SELECT 1 FROM pagesat p WHERE p.rezervimi_id = rezervimet.id AND p.statusi IN ('Paguar', 'Ne pritje'))
         ");
 
         $stmt->execute([$rezervimiId, $clientId]);
 
+        $db->commit();
         if ($stmt->rowCount() > 0) {
             flash('Rezervimi u anulua me sukses.');
             redirect('client_bookings.php');
         } else {
-            $error = 'Ky rezervim nuk mund të anulohet.';
+            $error = 'Ky rezervim nuk mund të anulohet. Nëse ka pagesa, kontaktoni agjencinë.';
         }
 
     } catch (PDOException $e) {
+        if ($db->inTransaction()) $db->rollBack();
         error_log($e->getMessage());
         $error = 'Anulimi i rezervimit dështoi.';
     }
@@ -50,8 +57,13 @@ $stmt = $db->prepare("
         r.data_rezervimit,
         o.data_nisjes,
         o.data_kthimit,
-        o.cmimi * r.numri_personave AS cmimi_total,
-        r.statusi
+        r.cmimi_per_person * r.numri_personave AS cmimi_total,
+        r.statusi,
+        EXISTS (
+            SELECT 1 FROM pagesat p
+            WHERE p.rezervimi_id = r.id
+            AND p.statusi IN ('Paguar', 'Ne pritje')
+        ) AS ka_pagesa_aktive
     FROM rezervimet r
     INNER JOIN ofertat o ON o.id = r.oferta_id
     INNER JOIN destinacionet d ON d.id = o.destinacioni_id
@@ -157,7 +169,7 @@ page_top('Rezervimet e mia');
                         </td>
 
                         <td>
-                            <?php if ($rezervim['statusi'] === 'Ne pritje'): ?>
+                            <?php if ($rezervim['statusi'] === 'Ne pritje' && !(bool)$rezervim['ka_pagesa_aktive']): ?>
 
                                 <!-- Anulimi i rezervimit -->
                                 <form method="POST" class="cancel-form" onsubmit="return confirm('A jeni të sigurt që dëshironi ta anuloni rezervimin?');">
@@ -171,6 +183,8 @@ page_top('Rezervimet e mia');
 
                                 </form>
 
+                            <?php elseif ($rezervim['statusi'] === 'Ne pritje'): ?>
+                                <span class="muted">Kontaktoni agjencinë</span>
                             <?php elseif ($rezervim['statusi'] === 'Konfirmuar'): ?>
 
                                 <!-- Shkarkimi i konfirmimit ne PDF -->

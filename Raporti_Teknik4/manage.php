@@ -601,7 +601,7 @@ page_top($meta['title']);
                                 <?php if ($hasDetails || $canEdit || $canDelete): ?>
                                     <td data-label="Veprime" class="actions">
                                         <?php if ($hasDetails): ?>
-                                        <a href="<?= match ($entity) { 'destinacionet' => 'destination_details.php', 'rezervimet' => 'reservation_details.php', 'pagesat' => 'payment_details.php', default => 'offer_details.php' } ?>?id=<?= e($r['id']) ?>">
+                                        <a href="<?= match ($entity) { 'destinacionet' => 'destinations_details.php', 'rezervimet' => 'reservation_details.php', 'pagesat' => 'payment_details.php', default => 'offer_details.php' } ?>?id=<?= e($r['id']) ?>">
                                             <i class="bx bx-show">
                                             </i>
                                             Detajet
