@@ -1,201 +1,271 @@
+// MENYJA RESPONSIVE
 const menuButton = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
 
-// Hapja dhe mbyllja e menusë
-menuButton.addEventListener('click', () => {
-    const open = navLinks.classList.toggle('open');
+if (menuButton && navLinks) {
+    function updateMenu(open) {
+        navLinks.classList.toggle('open', open);
+        menuButton.setAttribute('aria-expanded', String(open));
+        menuButton.setAttribute('aria-label', open ? 'Mbyll menynë' : 'Hap menynë');
+        menuButton.querySelector('i').className = open ? 'bx bx-x' : 'bx bx-menu';
+    }
 
-    menuButton.setAttribute('aria-expanded', String(open));
-    menuButton.setAttribute(
-        'aria-label',
-        open ? 'Mbyll menynë' : 'Hap menynë'
-    );
-
-    menuButton.querySelector('i').className =
-        open ? 'bx bx-x' : 'bx bx-menu';
-});
-
-// Mbyllja e menusë pas klikimit
-document.querySelectorAll('.nav-links a').forEach(link => {
-    link.addEventListener('click', () => {
-        navLinks.classList.remove('open');
-
-        menuButton.setAttribute('aria-expanded', 'false');
-        menuButton.querySelector('i').className = 'bx bx-menu';
+    menuButton.addEventListener('click', () => {
+        updateMenu(!navLinks.classList.contains('open'));
     });
-});
 
-// Datat e udhëtimit
+    navLinks.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            updateMenu(false);
+        });
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            updateMenu(false);
+        }
+    });
+}
+
+// DATAT E UDHETIMIT
 const departure = document.getElementById('departure');
 const returnDate = document.getElementById('return-date');
 
-const localDate = date => {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-};
+function localDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
 
 const today = localDate(new Date());
 
-departure.min = today;
-returnDate.min = today;
-
-departure.addEventListener('change', () => {
+if (departure && returnDate) {
+    departure.min = today;
     returnDate.min = departure.value || today;
 
-    if (returnDate.value && returnDate.value < departure.value) {
-        returnDate.value = '';
-    }
-});
+    departure.addEventListener('change', () => {
+        returnDate.min = departure.value || today;
 
-// Filtrimi i ofertave
-const cards = [...document.querySelectorAll('.offer-card')];
-const feedback = document.getElementById('search-feedback');
-const emptyState = document.getElementById('empty-state');
+        if (returnDate.value && returnDate.value < returnDate.min) {
+            returnDate.value = '';
+        }
+    });
+}
 
-function filterOffers(destination) {
-    let visible = 0;
+// KERKIMI I DESTINACIONEVE
+const destinationInput = document.getElementById('destination');
+const destinationId = document.getElementById('destination-id');
+const suggestions = document.getElementById('destination-suggestions');
 
-    cards.forEach(card => {
-        const match =
-            !destination || card.dataset.destination === destination;
+let searchTimer;
+let searchController;
 
-        card.hidden = !match;
+if (destinationInput && destinationId && suggestions) {
+    destinationInput.addEventListener('input', () => {
+        const search = destinationInput.value.trim();
 
-        if (match) {
-            visible++;
+        destinationId.value = '';
+        suggestions.replaceChildren();
+        suggestions.hidden = true;
+
+        clearTimeout(searchTimer);
+
+        if (searchController) {
+            searchController.abort();
+        }
+
+        if (search.length < 2) {
+            return;
+        }
+
+        searchTimer = setTimeout(async () => {
+            searchController = new AbortController();
+
+            try {
+                const response = await fetch(
+                    `api/search_destinations.php?q=${encodeURIComponent(search)}`,
+                    { signal: searchController.signal }
+                );
+
+                if (!response.ok) {
+                    throw new Error('Kërkimi dështoi.');
+                }
+
+                const destinations = await response.json();
+
+                if (!Array.isArray(destinations) || destinationInput.value.trim() !== search) {
+                    return;
+                }
+
+                suggestions.replaceChildren();
+
+                if (destinations.length === 0) {
+                    const message = document.createElement('button');
+
+                    message.type = 'button';
+                    message.disabled = true;
+                    message.textContent = 'Nuk u gjet asnjë destinacion.';
+
+                    suggestions.appendChild(message);
+                } else {
+                    destinations.forEach(destination => {
+                        const button = document.createElement('button');
+
+                        button.type = 'button';
+                        button.textContent = `${destination.emri}, ${destination.shteti}`;
+
+                        button.addEventListener('click', () => {
+                            destinationInput.value = destination.emri;
+                            destinationId.value = destination.id;
+                            suggestions.hidden = true;
+                        });
+
+                        suggestions.appendChild(button);
+                    });
+                }
+
+                suggestions.hidden = false;
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    suggestions.hidden = true;
+                }
+            }
+        }, 300);
+    });
+
+    document.addEventListener('click', event => {
+        if (!destinationInput.contains(event.target) && !suggestions.contains(event.target)) {
+            suggestions.hidden = true;
         }
     });
 
-    emptyState.hidden = visible > 0;
-
-    document.getElementById('ofertat').scrollIntoView({
-        behavior: 'smooth'
+    destinationInput.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            suggestions.hidden = true;
+        }
     });
-
-    return visible;
 }
 
-// Kërkimi i ofertave
-document.getElementById('search-form').addEventListener('submit', event => {
-    event.preventDefault();
+// VALIDIMI I KERKIMIT
+const searchForm = document.getElementById('search-form');
+const feedback = document.getElementById('search-feedback');
 
-    feedback.textContent = '';
+if (searchForm && departure && returnDate) {
+    searchForm.addEventListener('submit', event => {
+        if (feedback) {
+            feedback.textContent = '';
+        }
 
-    if (!departure.value || !returnDate.value) {
-        feedback.textContent =
-            'Ju lutemi zgjidhni datën e nisjes dhe të kthimit.';
-        return;
-    }
+        if (destinationInput && !destinationInput.value.trim()) {
+            event.preventDefault();
 
-    if (departure.value < today || returnDate.value < departure.value) {
-        feedback.textContent =
-            'Data e kthimit duhet të jetë e njëjtë ose pas datës së nisjes.';
-        return;
-    }
+            if (feedback) {
+                feedback.textContent = 'Ju lutemi shkruani destinacionin.';
+            }
 
-    const destination = document.getElementById('destination').value;
-    const visible = filterOffers(destination);
+            destinationInput.focus();
+            return;
+        }
 
-    feedback.style.color = visible ? '#0c4a9b' : '#b43b3b';
+        if (!departure.value || !returnDate.value) {
+            event.preventDefault();
 
-    feedback.textContent = visible
-    ? `U gjetën ${visible} oferta për ${document.getElementById('travelers').value} udhëtar(ë).`
-    : 'Nuk ka oferta të disponueshme për këtë destinacion.';
-});
+            if (feedback) {
+                feedback.textContent = 'Ju lutemi zgjidhni datën e nisjes dhe të kthimit.';
+            }
 
-// Zgjedhja e destinacionit
-document.querySelectorAll('.destination-card').forEach(card => {
-    card.addEventListener('click', () => {
-        document.getElementById('destination').value =
-            card.dataset.destination;
+            return;
+        }
 
-        feedback.textContent = '';
+        if (departure.value < today) {
+            event.preventDefault();
 
-        filterOffers(card.dataset.destination);
+            if (feedback) {
+                feedback.textContent = 'Data e nisjes nuk mund të jetë në të kaluarën.';
+            }
+
+            departure.focus();
+            return;
+        }
+
+        if (returnDate.value < departure.value) {
+            event.preventDefault();
+
+            if (feedback) {
+                feedback.textContent = 'Data e kthimit nuk mund të jetë para datës së nisjes.';
+            }
+
+            returnDate.focus();
+        }
     });
-});
+}
 
-// Shfaqja e të gjitha ofertave
-document.getElementById('all-offers').addEventListener('click', () => {
-    document.getElementById('destination').value = '';
-    feedback.textContent = '';
+// SLIDER I DESTINACIONEVE
+const sliderNext = document.getElementById('slider-next');
+const destinationsTrack = document.getElementById('destinations-track');
 
-    filterOffers('');
-});
-
-// Slider i destinacioneve
-document.getElementById('slider-next').addEventListener('click', () => {
-    const track = document.getElementById('destinations-track');
-
-    if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 5) {
-        track.scrollTo({
-            left: 0,
-            behavior: 'smooth'
-        });
-    } else {
-        track.scrollBy({
-            left: 240,
-            behavior: 'smooth'
-        });
+if (sliderNext && destinationsTrack) {
+    function updateSlider() {
+        sliderNext.hidden = destinationsTrack.scrollWidth <= destinationsTrack.clientWidth;
     }
-});
 
-// Dritarja e detajeve të ofertës
-const dialog = document.getElementById('offer-dialog');
+    sliderNext.addEventListener('click', () => {
+        const end = destinationsTrack.scrollLeft + destinationsTrack.clientWidth;
 
-document.querySelectorAll('[data-offer]').forEach(button => {
-    button.addEventListener('click', () => {
-        document.getElementById('dialog-text').textContent =
-            `Oferta: ${button.dataset.offer}`;
-
-        dialog.showModal();
+        if (end >= destinationsTrack.scrollWidth - 5) {
+            destinationsTrack.scrollTo({
+                left: 0,
+                behavior: 'smooth'
+            });
+        } else {
+            destinationsTrack.scrollBy({
+                left: 240,
+                behavior: 'smooth'
+            });
+        }
     });
-});
 
-// Mbyllja e dritares
-document.getElementById('dialog-close').addEventListener('click', () => {
-    dialog.close();
-});
+    window.addEventListener('resize', updateSlider);
 
-document.getElementById('dialog-ok').addEventListener('click', () => {
-    dialog.close();
-});
+    updateSlider();
+}
 
-// Viti automatik në footer
-const footerYear = document.getElementById("year");
+// VITI NE FOOTER
+const footerYear = document.getElementById('year');
 
 if (footerYear) {
     footerYear.textContent = new Date().getFullYear();
 }
 
-// PAGE LOADING & OFFLINE STATE
+// PAGE LOADER
 const loader = document.getElementById('page-loader');
 const loaderMessage = document.getElementById('loader-message');
 const spinner = document.querySelector('.loader-spinner');
 const offlineIcon = document.getElementById('offline-icon');
 
-function updateConnection() {
-    if (!navigator.onLine) {
-        loader.classList.remove('hidden');
+if (loader) {
+    function hideLoader() {
+        loader.classList.add('hidden');
+    }
 
-        spinner.style.display = 'none';
-        offlineIcon.hidden = false;
+    function updateConnection() {
+        if (!navigator.onLine) {
+            loader.classList.remove('hidden');
 
-        loaderMessage.textContent =
-            'Nuk ka lidhje me internetin.';
-    } else {
-        spinner.style.display = 'block';
-        offlineIcon.hidden = true;
-
-        loaderMessage.textContent = 'Duke u ngarkuar...';
-
-        if (document.readyState === 'complete') {
-            loader.classList.add('hidden');
+            if (spinner) spinner.style.display = 'none';
+            if (offlineIcon) offlineIcon.hidden = false;
+            if (loaderMessage) {
+                loaderMessage.textContent = 'Nuk ka lidhje me internetin.';
+            }
+        } else {
+            hideLoader();
         }
     }
+
+    window.addEventListener('online', updateConnection);
+    window.addEventListener('offline', updateConnection);
+
+    updateConnection();
 }
-
-window.addEventListener('load', updateConnection);
-window.addEventListener('online', updateConnection);
-window.addEventListener('offline', updateConnection);
-
-updateConnection();

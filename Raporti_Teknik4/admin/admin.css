@@ -1,0 +1,104 @@
+/* STATISTIKAT E ADMINISTRATORIT */
+.stats > .stat {
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+    min-height: 110px;
+    --tone: #694653;
+    --tint: #F2E8ED;
+}
+
+/* Ngjyrat e kartelave */
+.stats > .stat:nth-child(2) {
+    --tone: #237344;
+    --tint: #E3F1E8;
+}
+
+.stats > .stat:nth-child(3) {
+    --tone: #A96924;
+    --tint: #FBEFDF;
+}
+
+.stats > .stat:nth-child(4) {
+    --tone: #B33D50;
+    --tint: #FBE6EB;
+}
+
+/* Dekorimi i kartelave */
+.stats > .stat::after {
+    content: '';
+    position: absolute;
+    right: -25px;
+    bottom: -55px;
+    width: 160px;
+    height: 90px;
+    border-radius: 50%;
+    background: var(--tint);
+    pointer-events: none;
+}
+
+/* Ikonat e statistikave */
+.stats > .stat .stat-icon {
+    color: var(--tone);
+    background: var(--tint);
+}
+
+/* Vlerat e statistikave */
+.stats > .stat strong {
+    position: relative;
+    z-index: 1;
+    color: var(--tone);
+}
+
+.stats > .stat > small {
+    display: none;
+}
+
+/* REGJISTRIMI I STAFIT */
+.staff-create-panel {
+    max-width: 650px;
+    padding: 30px;
+}
+
+.staff-form-field {
+    margin: 20px 0;
+}
+
+.staff-form-field input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+}
+
+/* Mesazhet e gabimeve */
+.staff-form-errors {
+    background: #FFF0F0;
+    color: #9B2020;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+/* Butonat e formularit */
+.staff-form-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+
+    .staff-create-panel {
+        padding: 20px;
+    }
+    .staff-form-actions {
+        flex-direction: column;
+    }
+    .staff-form-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+}

@@ -7,10 +7,10 @@ require __DIR__ . '/includes/bootstrap.php';
 if ($user = current_user()) {
     switch ((int)($user['roli_id'] ?? 0)) {
         case ROLE_ADMIN:
-            redirect(BASE_URL . 'dashboard.php');
+            redirect(BASE_URL . 'admin/admin.php');
 
         case ROLE_STAFF:
-            redirect(BASE_URL . 'staff.php');
+            redirect(BASE_URL . 'staff/staff.php');
 
         case ROLE_CLIENT:
             redirect(BASE_URL . 'client/client.php');

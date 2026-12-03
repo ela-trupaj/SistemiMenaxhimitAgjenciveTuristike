@@ -3,10 +3,15 @@ declare(strict_types=1);
 
 require __DIR__ . '/includes/bootstrap.php';
 require_staff();
+
 require __DIR__ . '/includes/layout.php';
 
+$isAdmin = (int)current_user()['roli_id'] === ROLE_ADMIN;
+
 // Marrja e rezervimit
-$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1]
+]);
 
 if (!$id) {
     http_response_code(400);
@@ -39,7 +44,8 @@ if (!$r) {
 $bookingCode = 'REZ-' . str_pad((string)$id, 4, '0', STR_PAD_LEFT);
 
 // Formatimi i te dhenave
-function reservation_status_label(?string $status): string {
+function reservation_status_label(?string $status): string
+{
     return match ($status) {
         'Ne pritje' => 'Në pritje',
         'Deshtuar' => 'Dështuar',
@@ -47,7 +53,8 @@ function reservation_status_label(?string $status): string {
     };
 }
 
-function reservation_status_class(?string $status): string {
+function reservation_status_class(?string $status): string
+{
     return match ($status) {
         'Konfirmuar', 'Paguar' => 'success',
         'Ne pritje' => 'warning',
@@ -56,15 +63,18 @@ function reservation_status_class(?string $status): string {
     };
 }
 
-function reservation_money(float $amount): string {
+function reservation_money(float $amount): string
+{
     return number_format($amount, 2) . ' €';
 }
 
-function reservation_date(?string $date, bool $withTime = false): string {
+function reservation_date(?string $date, bool $withTime = false): string
+{
     return $date ? date($withTime ? 'd.m.Y H:i' : 'd.m.Y', strtotime($date)) : '—';
 }
 
-function reservation_method(string $method): string {
+function reservation_method(string $method): string
+{
     return match ($method) {
         'Cash' => 'Para të gatshme',
         'Transfer' => 'Transfer bankar',
@@ -75,6 +85,7 @@ function reservation_method(string $method): string {
 // Kohezgjatja e udhetimit
 $departure = new DateTimeImmutable($r['data_nisjes']);
 $arrival = new DateTimeImmutable($r['data_kthimit']);
+
 $nights = $departure->diff($arrival)->days;
 $days = $nights + 1;
 
@@ -125,18 +136,35 @@ if ($r['statusi'] === 'Anuluar') {
     $financialClass = 'error';
 }
 
+// Lidhjet sipas rolit
+$backLink = $isAdmin
+    ? 'admin/admin_bookings.php'
+    : 'staff/staff_bookings.php';
+
+$editLink = $isAdmin
+    ? 'admin/admin_bookings.php?action=edit'
+    : 'staff/staff_bookings.php?action=edit';
+
+$paymentLink = $isAdmin
+    ? 'admin/admin_payments.php?action=create'
+    : 'staff/staff_payments.php?action=create';
+
 page_top('Detajet e rezervimit');
 ?>
 
 <div class="payment-details-page reservation-details-page">
+
+    <!-- Titulli i faqes -->
     <div class="section-intro">
         <div>
             <div class="eyebrow dark">LUNÉA Voyages / REZERVIMET</div>
             <h1>Detajet e rezervimit</h1>
             <p>Informacioni i plotë i rezervimit <?= e($bookingCode) ?>.</p>
         </div>
-        <a class="btn ghost" href="manage.php?entity=rezervimet">
-            <i class="bx bx-arrow-back"></i> Kthehu te rezervimet
+
+        <a class="btn ghost" href="<?= e(BASE_URL . $backLink) ?>">
+            <i class="bx bx-arrow-back"></i>
+            Kthehu te rezervimet
         </a>
     </div>
 
@@ -145,11 +173,13 @@ page_top('Detajet e rezervimit');
         <div class="payment-summary-icon">
             <i class="bx bx-calendar-check"></i>
         </div>
+
         <div class="payment-summary-content">
             <span>Vlera totale e rezervimit</span>
             <strong><?= e(reservation_money($totalAmount)) ?></strong>
             <span><?= e($r['numri_personave']) ?> udhëtarë · <?= e($bookingCode) ?></span>
         </div>
+
         <span class="badge <?= e(reservation_status_class($r['statusi'])) ?>">
             <?= e(reservation_status_label($r['statusi'])) ?>
         </span>
@@ -161,6 +191,7 @@ page_top('Detajet e rezervimit');
             <i class="bx bx-clipboard"></i>
             <h2>Informacioni i rezervimit</h2>
         </div>
+
         <div class="booking-detail-grid">
             <?php foreach ([
                 'Kodi i rezervimit' => $bookingCode,
@@ -172,6 +203,7 @@ page_top('Detajet e rezervimit');
                     <strong><?= e($value) ?></strong>
                 </div>
             <?php endforeach; ?>
+
             <div>
                 <span class="muted">Statusi i rezervimit</span>
                 <span class="badge <?= e(reservation_status_class($r['statusi'])) ?>">
@@ -187,11 +219,13 @@ page_top('Detajet e rezervimit');
             <i class="bx bx-user"></i>
             <h2>Informacioni i klientit</h2>
         </div>
+
         <div class="booking-detail-grid">
             <div>
                 <span class="muted">Emri i klientit</span>
                 <strong><?= e($r['klienti']) ?></strong>
             </div>
+
             <div>
                 <span class="muted">Email</span>
                 <strong><?= e($r['email']) ?></strong>
@@ -205,6 +239,7 @@ page_top('Detajet e rezervimit');
             <i class="bx bx-map"></i>
             <h2>Informacioni i udhëtimit</h2>
         </div>
+
         <div class="reservation-offer-card">
             <?php if ($photo): ?>
                 <div class="reservation-offer-image">
@@ -216,17 +251,22 @@ page_top('Detajet e rezervimit');
                     <span>Fotografia nuk është e disponueshme</span>
                 </div>
             <?php endif; ?>
+
             <div class="reservation-offer-content">
                 <h2><?= e($r['oferta']) ?></h2>
+
                 <p class="muted">
                     <i class="bx bx-map"></i>
                     <?= e($r['destinacioni']) ?>, <?= e($r['shteti']) ?>
                 </p>
-                <a class="btn ghost" href="offer_details.php?id=<?= e($r['oferta_id']) ?>">
-                    <i class="bx bx-show"></i> Shiko ofertën
+
+                <a class="btn ghost" href="<?= e(BASE_URL) ?>offer_details.php?id=<?= e($r['oferta_id']) ?>">
+                    <i class="bx bx-show"></i>
+                    Shiko ofertën
                 </a>
             </div>
         </div>
+
         <div class="booking-detail-grid">
             <?php foreach ([
                 'Data e nisjes' => reservation_date($r['data_nisjes']),
@@ -250,34 +290,42 @@ page_top('Detajet e rezervimit');
             <i class="bx bx-wallet"></i>
             <h2>Përmbledhja financiare</h2>
         </div>
+
         <div class="payment-finance">
             <div class="payment-finance-row">
                 <span>Çmimi i rezervuar për person</span>
                 <strong><?= e(reservation_money((float)$r['cmimi_per_person'])) ?></strong>
             </div>
+
             <div class="payment-finance-row">
                 <span>Numri i personave</span>
                 <strong><?= e($r['numri_personave']) ?></strong>
             </div>
+
             <div class="payment-finance-row">
                 <span>Vlera totale e rezervimit</span>
                 <strong><?= e(reservation_money($totalAmount)) ?></strong>
             </div>
+
             <div class="payment-finance-row">
                 <span>Gjithsej paguar</span>
                 <strong class="payment-paid"><?= e(reservation_money($totalPaid)) ?></strong>
             </div>
+
             <div class="payment-progress">
                 <div class="payment-progress-fill" style="width: <?= e(number_format($percentage, 2, '.', '')) ?>%"></div>
             </div>
+
             <p class="payment-progress-text">
                 <?= e(number_format($percentage, 2)) ?>% e vlerës së rezervimit është paguar.
             </p>
+
             <?php if ($r['statusi'] !== 'Anuluar'): ?>
                 <div class="payment-finance-row payment-remaining">
                     <span>Shuma e mbetur</span>
                     <strong><?= e(reservation_money($remainingAmount)) ?></strong>
                 </div>
+
                 <?php if ($overpaidAmount > 0): ?>
                     <div class="payment-finance-row">
                         <span>Shuma e paguar tepër</span>
@@ -285,9 +333,11 @@ page_top('Detajet e rezervimit');
                     </div>
                 <?php endif; ?>
             <?php endif; ?>
+
             <span class="badge <?= e($financialClass) ?>">
                 <?= e($financialStatus) ?>
             </span>
+
             <?php if ($r['statusi'] === 'Anuluar' && $totalPaid > 0): ?>
                 <div class="payment-warning">
                     <i class="bx bx-info-circle"></i>
@@ -298,6 +348,7 @@ page_top('Detajet e rezervimit');
                     </p>
                 </div>
             <?php endif; ?>
+
             <p class="muted reservation-price-note">
                 Vlera totale është llogaritur sipas çmimit të ruajtur në rezervim.
             </p>
@@ -310,7 +361,9 @@ page_top('Detajet e rezervimit');
             <i class="bx bx-history"></i>
             <h2>Historiku i pagesave</h2>
         </div>
+
         <p class="muted">Të gjitha transaksionet e rezervimit <?= e($bookingCode) ?>.</p>
+
         <?php if ($payments): ?>
             <div class="payment-history-wrapper">
                 <table class="payment-history-table">
@@ -325,6 +378,7 @@ page_top('Detajet e rezervimit');
                             <th>Veprime</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         <?php foreach ($payments as $payment): ?>
                             <tr>
@@ -332,23 +386,28 @@ page_top('Detajet e rezervimit');
                                 <td><?= e(reservation_date($payment['data_pageses'])) ?></td>
                                 <td><?= e(reservation_method($payment['metoda'])) ?></td>
                                 <td><?= e(reservation_money((float)$payment['shuma'])) ?></td>
+
                                 <td>
                                     <span class="badge <?= e(reservation_status_class($payment['statusi'])) ?>">
                                         <?= e(reservation_status_label($payment['statusi'])) ?>
                                     </span>
                                 </td>
+
                                 <td>
                                     <?php if ($payment['statusi'] === 'Paguar'): ?>
-                                        <a href="documents/payment_pdf.php?id=<?= e($payment['id']) ?>">
-                                            <i class="bx bxs-file-pdf"></i> PDF
+                                        <a href="<?= e(BASE_URL) ?>documents/payment_pdf.php?id=<?= e($payment['id']) ?>">
+                                            <i class="bx bxs-file-pdf"></i>
+                                            PDF
                                         </a>
                                     <?php else: ?>
                                         —
                                     <?php endif; ?>
                                 </td>
+
                                 <td>
-                                    <a href="payment_details.php?id=<?= e($payment['id']) ?>">
-                                        <i class="bx bx-show"></i> Detajet
+                                    <a href="<?= e(BASE_URL) ?>payment_details.php?id=<?= e($payment['id']) ?>">
+                                        <i class="bx bx-show"></i>
+                                        Detajet
                                     </a>
                                 </td>
                             </tr>
@@ -368,16 +427,21 @@ page_top('Detajet e rezervimit');
     <!-- Veprimet -->
     <div class="payment-detail-actions">
         <?php if ($r['statusi'] === 'Konfirmuar'): ?>
-            <a class="btn primary" href="documents/booking_pdf.php?id=<?= $id ?>">
-                <i class="bx bxs-file-pdf"></i> Shkarko PDF
+            <a class="btn primary" href="<?= e(BASE_URL) ?>documents/booking_pdf.php?id=<?= e($id) ?>">
+                <i class="bx bxs-file-pdf"></i>
+                Shkarko PDF
             </a>
         <?php endif; ?>
-        <a class="btn ghost" href="manage.php?entity=rezervimet&amp;action=edit&amp;id=<?= $id ?>">
-            <i class="bx bx-edit-alt"></i> Ndrysho rezervimin
+
+        <a class="btn ghost" href="<?= e(BASE_URL . $editLink) ?>&amp;id=<?= e($id) ?>">
+            <i class="bx bx-edit-alt"></i>
+            Ndrysho rezervimin
         </a>
+
         <?php if ($r['statusi'] !== 'Anuluar' && $remainingAmount > 0): ?>
-            <a class="btn ghost" href="manage.php?entity=pagesat&amp;action=create&amp;rezervimi_id=<?= $id ?>">
-                <i class="bx bx-plus"></i> Regjistro pagesë
+            <a class="btn ghost" href="<?= e(BASE_URL . $paymentLink) ?>&amp;rezervimi_id=<?= e($id) ?>">
+                <i class="bx bx-plus"></i>
+                Regjistro pagesë
             </a>
         <?php endif; ?>
     </div>

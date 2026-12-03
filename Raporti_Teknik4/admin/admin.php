@@ -1,10 +1,12 @@
 <?php
 declare(strict_types=1);
 
-require 'includes/bootstrap.php';
+require __DIR__ . '/../includes/bootstrap.php';
 require_admin();
-require 'includes/layout.php';
 
+require __DIR__ . '/../includes/layout.php';
+
+// Statistikat e përgjithshme
 $counts = [];
 
 $tables = [
@@ -16,17 +18,13 @@ $tables = [
 
 foreach ($tables as $table) {
     $stmt = $db->query('SELECT COUNT(*) FROM ' . $table);
-    $counts[$table] = (int) $stmt->fetchColumn();
+    $counts[$table] = (int)$stmt->fetchColumn();
 }
 
+// Rezervimet e fundit
 $stmt = $db->query(
-    'SELECT
-        r.id,
-        r.numri_personave,
-        r.statusi,
-        r.data_rezervimit,
-        u.emri AS perdoruesi,
-        o.titulli AS oferta
+    'SELECT r.id, r.numri_personave, r.statusi, r.data_rezervimit,
+            u.emri AS perdoruesi, o.titulli AS oferta
      FROM rezervimet r
      JOIN perdoruesit u ON u.id = r.perdoruesi_id
      JOIN ofertat o ON o.id = r.oferta_id
@@ -40,47 +38,45 @@ $user = current_user();
 $firstName = explode(' ', $user['emri'])[0];
 
 $stats = [
-    ['destinacionet', 'Destinacione', 'bx-map-pin', 'Gjithsej destinacione'],
-    ['ofertat', 'Oferta turistike', 'bx-purchase-tag-alt', 'Gjithsej oferta'],
-    ['rezervimet', 'Rezervime', 'bx-calendar-check', 'Gjithsej rezervime'],
-    ['pagesat', 'Pagesa', 'bx-credit-card', 'Gjithsej pagesa']
+    ['destinacionet', 'Destinacione', 'bx-map-pin'],
+    ['ofertat', 'Oferta turistike', 'bx-purchase-tag-alt'],
+    ['rezervimet', 'Rezervime', 'bx-calendar-check'],
+    ['pagesat', 'Pagesa', 'bx-credit-card']
 ];
 
 page_top('Përmbledhja');
 ?>
 
+<!-- Titulli i panelit -->
 <div class="section-intro">
     <div>
         <div class="eyebrow dark">LUNÉA Voyages / PËRMBLEDHJE</div>
-
-        <h1>
-            Mirë se erdhe, <?= e($firstName) ?>
-        </h1>
-
-        <p class="muted"> Menaxho dhe monitoro aktivitetin e agjencisë turistike.</p>
+        <h1>Mirë se erdhe, <?= e($firstName) ?></h1>
+        <p class="muted">Menaxho dhe monitoro aktivitetin e agjencisë turistike.</p>
     </div>
 
     <div class="dashboard-actions">
-        <a class="btn primary" href="manage.php?entity=rezervimet&action=create">
+        <a class="btn primary" href="admin_bookings.php?action=create">
             <i class="bx bx-plus"></i>
             Rezervim i ri
         </a>
 
-        <a class="btn primary" href="create_staff.php">
+        <a class="btn primary" href="admin_staff.php">
             <i class="bx bx-user-plus"></i>
-            Shto Staf
+            Shto staf
         </a>
     </div>
 </div>
 
+<!-- Statistikat -->
 <div class="stats">
     <?php foreach ($stats as $stat): ?>
         <?php
         $key = $stat[0];
         $label = $stat[1];
         $icon = $stat[2];
-        $description = $stat[3];
         ?>
+
         <div class="stat">
             <div class="stat-top">
                 <span><?= e($label) ?></span>
@@ -89,11 +85,11 @@ page_top('Përmbledhja');
                 </span>
             </div>
             <strong><?= e($counts[$key]) ?></strong>
-            <small><?= e($description) ?></small>
         </div>
     <?php endforeach; ?>
 </div>
 
+<!-- Rezervimet e fundit -->
 <div class="panel reservations-panel">
     <div class="panel-head">
         <div>
@@ -101,7 +97,7 @@ page_top('Përmbledhja');
             <p class="muted">Pasqyra e rezervimeve më të fundit të klientëve.</p>
         </div>
 
-        <a class="text-link" href="manage.php?entity=rezervimet">
+        <a class="text-link" href="admin_bookings.php">
             Shiko të gjitha
             <i class="bx bx-right-arrow-alt"></i>
         </a>
@@ -109,6 +105,7 @@ page_top('Përmbledhja');
 
     <?php if ($latest): ?>
 
+        <!-- Tabela e rezervimeve -->
         <div class="table-wrap desktop-reservations">
             <table>
                 <thead>
@@ -131,9 +128,7 @@ page_top('Përmbledhja');
                             <td><?= e($reservation['numri_personave']) ?></td>
                             <td><?= e($reservation['data_rezervimit']) ?></td>
                             <td>
-                                <span class="status">
-                                    <?= e($reservation['statusi']) ?>
-                                </span>
+                                <span class="status"><?= e($reservation['statusi']) ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -141,17 +136,13 @@ page_top('Përmbledhja');
             </table>
         </div>
 
+        <!-- Rezervimet në pajisjet mobile -->
         <div class="mobile-reservations">
             <?php foreach ($latest as $reservation): ?>
                 <article class="reservation-card">
                     <div class="reservation-card-head">
-                        <strong>
-                            Rezervimi #<?= e($reservation['id']) ?>
-                        </strong>
-
-                        <span class="status">
-                            <?= e($reservation['statusi']) ?>
-                        </span>
+                        <strong>Rezervimi #<?= e($reservation['id']) ?></strong>
+                        <span class="status"><?= e($reservation['statusi']) ?></span>
                     </div>
 
                     <div class="reservation-card-body">
@@ -181,6 +172,7 @@ page_top('Përmbledhja');
 
     <?php else: ?>
 
+        <!-- Lista e zbrazët -->
         <div class="dashboard-empty">
             <div class="dashboard-empty-icon">
                 <i class="bx bx-calendar-x"></i>

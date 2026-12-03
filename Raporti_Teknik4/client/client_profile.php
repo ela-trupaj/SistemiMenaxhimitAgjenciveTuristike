@@ -212,9 +212,7 @@ page_top('Profili im');
                 <i class="bx bx-save"></i>
                 Ruaj ndryshimet
             </button>
-
         </form>
-
     </div>
 
     <!-- Siguria e llogarise -->
@@ -227,7 +225,6 @@ page_top('Profili im');
         <p class="muted">Ndrysho fjalëkalimin për të mbrojtur llogarinë tënde.</p>
 
         <form method="POST" class="profile-form">
-
             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
             <input type="hidden" name="action" value="update_password">
 
@@ -236,7 +233,6 @@ page_top('Profili im');
 
                 <div class="profile-password">
                     <input type="password" id="current_password" name="current_password" placeholder="Fjalëkalimi aktual" autocomplete="current-password" required>
-
                     <button type="button" class="password-toggle" aria-label="Shfaq fjalëkalimin" aria-pressed="false">
                         <i class="bx bx-show"></i>
                     </button>
@@ -245,10 +241,8 @@ page_top('Profili im');
 
             <div class="profile-field">
                 <label for="new_password">Fjalëkalimi i ri</label>
-
                 <div class="profile-password">
                     <input type="password" id="new_password" name="new_password" placeholder="Minimumi 8 karaktere" minlength="8" autocomplete="new-password" required>
-
                     <button type="button" class="password-toggle" aria-label="Shfaq fjalëkalimin" aria-pressed="false">
                         <i class="bx bx-show"></i>
                     </button>
@@ -257,10 +251,8 @@ page_top('Profili im');
 
             <div class="profile-field">
                 <label for="confirm_password">Konfirmo fjalëkalimin</label>
-
                 <div class="profile-password">
                     <input type="password" id="confirm_password" name="confirm_password" placeholder="Përsërit fjalëkalimin" minlength="8" autocomplete="new-password" required>
-
                     <button type="button" class="password-toggle" aria-label="Shfaq fjalëkalimin" aria-pressed="false">
                         <i class="bx bx-show"></i>
                     </button>
@@ -271,11 +263,8 @@ page_top('Profili im');
                 <i class="bx bx-lock-alt"></i>
                 Ndrysho fjalëkalimin
             </button>
-
         </form>
-
     </div>
-
 </div>
 
 <?php page_bottom(); ?>

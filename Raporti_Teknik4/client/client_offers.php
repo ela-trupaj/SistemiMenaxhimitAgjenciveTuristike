@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 SELECT id, kapaciteti, cmimi
                 FROM ofertat
                 WHERE id = ?
+                AND EXISTS (SELECT 1 FROM destinacionet d WHERE d.id = ofertat.destinacioni_id AND d.statusi = 'Aktiv')
                 AND statusi = 'Aktive'
                 AND data_nisjes >= CURDATE()
                 FOR UPDATE
@@ -95,11 +96,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Marrja e ofertave aktive
-$stmt = $db->query("
+$destinationId = filter_var(
+    $_GET['destination_id'] ?? null,
+    FILTER_VALIDATE_INT,
+    ['options' => ['min_range' => 1]]
+) ?: null;
+
+$offerId = filter_var(
+    $_GET['offer_id'] ?? null,
+    FILTER_VALIDATE_INT,
+    ['options' => ['min_range' => 1]]
+) ?: null;
+
+$search = trim((string) ($_GET['search'] ?? ''));
+
+$maxPrice = filter_var(
+    $_GET['max_price'] ?? null,
+    FILTER_VALIDATE_FLOAT
+);
+
+$maxPrice = ($maxPrice !== false && $maxPrice > 0)
+    ? $maxPrice
+    : null;
+$pattern = '%' . $search . '%';
+$stmt = $db->prepare("
     SELECT
         o.id,
         o.titulli,
         o.pershkrimi,
+        o.foto,
+        d.id AS destinacioni_id,
         d.emri AS destinacioni,
         d.shteti,
         o.cmimi,
@@ -118,9 +144,15 @@ $stmt = $db->query("
     INNER JOIN destinacionet d ON d.id = o.destinacioni_id
     WHERE o.statusi = 'Aktive'
     AND o.data_nisjes >= CURDATE()
+    AND d.statusi = 'Aktiv'
+    AND (? IS NULL OR d.id = ?)
+    AND (? IS NULL OR o.id = ?)
+    AND (o.titulli LIKE ? OR d.emri LIKE ? OR d.shteti LIKE ?)
+    AND (? IS NULL OR o.cmimi <= ?)
     ORDER BY o.data_nisjes ASC
 ");
 
+$stmt->execute([$destinationId, $destinationId, $offerId, $offerId, $pattern, $pattern, $pattern, $maxPrice, $maxPrice]);
 $ofertat = $stmt->fetchAll();
 
 page_top('Ofertat turistike');
@@ -140,74 +172,84 @@ page_top('Ofertat turistike');
     </div>
 <?php endif; ?>
 
-<div class="panel">
+<section class="client-offers-catalog">
+    <?php if (!$offerId): ?>
+        <form method="GET" class="panel client-offer-filters">
+            <?php if ($destinationId): ?>
+                <input type="hidden" name="destination_id" value="<?= e($destinationId) ?>">
+            <?php endif; ?>
+
+            <div class="field">
+                <label for="offer-search">Kërko ofertën</label>
+                <input id="offer-search" name="search" value="<?= e($search) ?>" placeholder="Destinacioni ose emri i ofertës">
+            </div>
+
+            <div class="field">
+                <label for="max-price">Çmimi maksimal (€)</label>
+                <input id="max-price" type="number" name="max_price" min="1" step="0.01" value="<?= e($maxPrice ?? '') ?>" placeholder="Pa kufizim">
+            </div>
+
+            <button class="btn primary" type="submit"><i class="bx bx-search"></i> Kërko</button>
+            <a class="btn ghost" href="client_offers.php">Pastro</a>
+        </form>
+    <?php endif; ?>
 
     <div class="panel-head">
-        <h2>Ofertat e disponueshme</h2>
+        <h2><?= $offerId ? 'Rezervo udhëtimin' : 'Ofertat e disponueshme' ?></h2>
+
+        <?php if ($destinationId || $offerId): ?>
+            <a class="text-link" href="client_offers.php">Shiko të gjitha ofertat</a>
+        <?php else: ?>
+            <span class="muted"><?= count($ofertat) ?> oferta</span>
+        <?php endif; ?>
     </div>
 
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Oferta</th>
-                    <th>Destinacioni</th>
-                    <th>Çmimi / person</th>
-                    <th>Nisja</th>
-                    <th>Kthimi</th>
-                    <th>Vendet e lira</th>
-                    <th>Rezervimi</th>
-                </tr>
-            </thead>
+    <div class="client-offer-grid">
+        <?php foreach ($ofertat as $oferta): ?>
+            <article class="client-offer-card" id="booking-<?= e($oferta['id']) ?>">
+                <a class="client-offer-photo" href="../offer_details.php?id=<?= e($oferta['id']) ?>">
+                    <?php if (!empty($oferta['foto'])): ?>
+                        <img src="<?= e(BASE_URL . $oferta['foto']) ?>" alt="<?= e($oferta['titulli']) ?>" loading="lazy">
+                    <?php else: ?>
+                        <div class="client-offer-placeholder"><i class="bx bx-image"></i> Pa fotografi</div>
+                    <?php endif; ?>
+                </a>
 
-            <tbody>
-                <?php foreach ($ofertat as $oferta): ?>
-                    <tr>
-                        <td><?= e($oferta['titulli']) ?></td>
+                <div class="client-offer-body">
+                    <a class="client-offer-location" href="../destinations_details.php?id=<?= e($oferta['destinacioni_id']) ?>">
+                        <i class="bx bx-map-pin"></i> <?= e($oferta['destinacioni']) ?>, <?= e($oferta['shteti']) ?>
+                    </a>
 
-                        <td>
-                            <?= e($oferta['destinacioni']) ?>,
-                            <?= e($oferta['shteti']) ?>
-                        </td>
+                    <h3><?= e($oferta['titulli']) ?></h3>
 
-                        <td><?= e($oferta['cmimi']) ?> €</td>
-                        <td><?= e($oferta['data_nisjes']) ?></td>
-                        <td><?= e($oferta['data_kthimit']) ?></td>
-                        <td><?= e($oferta['vende_lira']) ?></td>
-
-                        <td>
-                            <?php if ($oferta['vende_lira'] > 0): ?>
-
-                                <form method="POST" class="booking-form">
-
-                                    <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
-                                    <input type="hidden" name="oferta_id" value="<?= e($oferta['id']) ?>">
-                                    <input type="number" name="numri_personave" min="1" max="<?= e($oferta['vende_lira']) ?>" value="1" aria-label="Numri i personave" required>
-
-                                    <button type="submit" class="btn primary" data-loading="Duke rezervuar...">
-                                        <i class="bx bx-calendar-check"></i>
-                                        Rezervo
-                                    </button>
-
-                                </form>
-
-                            <?php else: ?>
-
-                                <span class="badge">Nuk ka vende</span>
-
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-
-                <?php if (!$ofertat): ?>
-                    <tr>
-                        <td colspan="7" class="empty">Nuk ka oferta turistike të disponueshme.</td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                    <div class="client-offer-meta">
+                        <span><i class="bx bx-calendar"></i> <?= date('d.m.Y', strtotime($oferta['data_nisjes'])) ?> – <?= date('d.m.Y', strtotime($oferta['data_kthimit'])) ?></span>
+                        <span><i class="bx bx-group"></i> <?= (int)$oferta['vende_lira'] ?> vende të lira</span>
+                    </div>
+                    
+                    <div class="client-offer-bottom">
+                        <div class="client-offer-price"><?= number_format((float)$oferta['cmimi'], 2, ',', '.') ?> € <small>/ person</small></div>
+                        <?php if ($offerId && $oferta['vende_lira'] > 0): ?>
+                            <form method="POST" class="client-offer-booking" action="client_offers.php?offer_id=<?= e($oferta['id']) ?>">
+                                <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+                                <input type="hidden" name="oferta_id" value="<?= e($oferta['id']) ?>">
+                                <label for="persons-<?= e($oferta['id']) ?>">Numri i personave</label>
+                                <input id="persons-<?= e($oferta['id']) ?>" type="number" name="numri_personave" min="1" max="<?= e($oferta['vende_lira']) ?>" value="1" required>
+                                <button type="submit" class="btn primary" data-loading="Duke rezervuar...">Rezervo <i class="bx bx-calendar-check"></i></button>
+                            </form>
+                        <?php elseif ($offerId): ?>
+                            <p class="muted">Nuk ka vende të lira.</p>
+                        <?php else: ?>
+                            <a class="btn primary" href="../offer_details.php?id=<?= e($oferta['id']) ?>">Shiko detajet <i class="bx bx-right-arrow-alt"></i></a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </article>
+        <?php endforeach; ?>
     </div>
-</div>
+    <?php if (!$ofertat): ?>
+        <div class="panel empty">Nuk ka oferta turistike që përputhen me kërkimin.</div>
+    <?php endif; ?>
+</section>
 
 <?php page_bottom(); ?>

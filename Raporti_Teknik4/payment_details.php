@@ -3,10 +3,15 @@ declare(strict_types=1);
 
 require __DIR__ . '/includes/bootstrap.php';
 require_staff();
+
 require __DIR__ . '/includes/layout.php';
 
+$isAdmin = (int)current_user()['roli_id'] === ROLE_ADMIN;
+
 // Marrja e te dhenave te pageses
-$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1]
+]);
 
 $stmt = $db->prepare("
     SELECT p.*, u.emri AS klienti, u.email,
@@ -35,7 +40,8 @@ $paymentCode = 'PAY-' . str_pad((string)$payment['id'], 4, '0', STR_PAD_LEFT);
 $bookingCode = 'REZ-' . str_pad((string)$payment['rezervimi_id'], 4, '0', STR_PAD_LEFT);
 
 // Formatimi i te dhenave
-function payment_status_label(?string $status): string {
+function payment_status_label(?string $status): string
+{
     return match ($status) {
         'Ne pritje' => 'Në pritje',
         'Deshtuar' => 'Dështuar',
@@ -43,7 +49,8 @@ function payment_status_label(?string $status): string {
     };
 }
 
-function payment_status_class(?string $status): string {
+function payment_status_class(?string $status): string
+{
     return match ($status) {
         'Paguar' => 'success',
         'Ne pritje' => 'warning',
@@ -52,7 +59,8 @@ function payment_status_class(?string $status): string {
     };
 }
 
-function payment_method_label(string $method): string {
+function payment_method_label(string $method): string
+{
     return match ($method) {
         'Cash' => 'Para të gatshme',
         'Transfer' => 'Transfer bankar',
@@ -60,17 +68,20 @@ function payment_method_label(string $method): string {
     };
 }
 
-function payment_money(float $amount): string {
+function payment_money(float $amount): string
+{
     return number_format($amount, 2) . ' €';
 }
 
-function payment_date(?string $date, bool $withTime = false): string {
+function payment_date(?string $date, bool $withTime = false): string
+{
     return $date ? date($withTime ? 'd.m.Y H:i' : 'd.m.Y', strtotime($date)) : '—';
 }
 
 // Historiku i pagesave
 $stmt = $db->prepare("
-    SELECT * FROM pagesat
+    SELECT *
+    FROM pagesat
     WHERE rezervimi_id = ?
     ORDER BY data_pageses DESC, id DESC
 ");
@@ -112,20 +123,27 @@ if ($payment['rezervimi_status'] === 'Anuluar') {
     $financialClass = 'error';
 }
 
-$isAdmin = (int)current_user()['roli_id'] === ROLE_ADMIN;
+// Kthimi sipas rolit
+$backLink = $isAdmin
+    ? 'admin/admin_payments.php'
+    : 'staff/staff_payments.php';
 
 page_top('Detajet e pagesës');
 ?>
 
 <div class="payment-details-page">
+
+    <!-- Titulli i faqes -->
     <div class="section-intro">
         <div>
             <div class="eyebrow dark">LUNÉA Voyages / PAGESAT</div>
             <h1>Detajet e pagesës</h1>
             <p>Informacioni i plotë i transaksionit <?= e($paymentCode) ?>.</p>
         </div>
-        <a class="btn ghost" href="manage.php?entity=pagesat">
-            <i class="bx bx-arrow-back"></i> Kthehu te pagesat
+
+        <a class="btn ghost" href="<?= e(BASE_URL . $backLink) ?>">
+            <i class="bx bx-arrow-back"></i>
+            Kthehu te pagesat
         </a>
     </div>
 
@@ -134,11 +152,13 @@ page_top('Detajet e pagesës');
         <div class="payment-summary-icon">
             <i class="bx bx-wallet"></i>
         </div>
+
         <div class="payment-summary-content">
             <span>Shuma e pagesës</span>
             <strong><?= e(payment_money((float)$payment['shuma'])) ?></strong>
             <span><?= e(payment_method_label($payment['metoda'])) ?></span>
         </div>
+
         <span class="badge <?= e(payment_status_class($payment['statusi'])) ?>">
             <?= e(payment_status_label($payment['statusi'])) ?>
         </span>
@@ -150,6 +170,7 @@ page_top('Detajet e pagesës');
             <i class="bx bx-credit-card"></i>
             <h2>Informacioni i pagesës</h2>
         </div>
+
         <div class="booking-detail-grid">
             <?php foreach ([
                 'Kodi i pagesës' => $paymentCode,
@@ -163,6 +184,7 @@ page_top('Detajet e pagesës');
                     <strong><?= e($value) ?></strong>
                 </div>
             <?php endforeach; ?>
+
             <div>
                 <span class="muted">Statusi i pagesës</span>
                 <span class="badge <?= e(payment_status_class($payment['statusi'])) ?>">
@@ -178,6 +200,7 @@ page_top('Detajet e pagesës');
             <i class="bx bx-user"></i>
             <h2>Klienti dhe rezervimi</h2>
         </div>
+
         <div class="booking-detail-grid">
             <?php foreach ([
                 'Emri i klientit' => $payment['klienti'],
@@ -204,18 +227,22 @@ page_top('Detajet e pagesës');
             <i class="bx bx-calculator"></i>
             <h2>Përmbledhja financiare</h2>
         </div>
+
         <div class="payment-finance">
             <div class="payment-finance-row">
                 <span>Vlera totale e rezervimit</span>
                 <strong><?= e(payment_money($totalAmount)) ?></strong>
             </div>
+
             <div class="payment-finance-row">
                 <span>Gjithsej paguar</span>
                 <strong class="payment-paid"><?= e(payment_money($totalPaid)) ?></strong>
             </div>
+
             <div class="payment-progress">
                 <div class="payment-progress-fill" style="width: <?= e(number_format($percentage, 2, '.', '')) ?>%"></div>
             </div>
+
             <p class="payment-progress-text">
                 <?= e(number_format($percentage, 2)) ?>% e vlerës së rezervimit është paguar.
             </p>
@@ -225,6 +252,7 @@ page_top('Detajet e pagesës');
                     <span>Shuma e mbetur</span>
                     <strong><?= e(payment_money($remainingAmount)) ?></strong>
                 </div>
+
                 <?php if ($overpaidAmount > 0): ?>
                     <div class="payment-finance-row">
                         <span>Shuma e paguar tepër</span>
@@ -256,7 +284,9 @@ page_top('Detajet e pagesës');
             <i class="bx bx-history"></i>
             <h2>Historiku i pagesave</h2>
         </div>
+
         <p class="muted">Të gjitha transaksionet e rezervimit <?= e($bookingCode) ?>.</p>
+
         <div class="payment-history-wrapper">
             <table class="payment-history-table">
                 <thead>
@@ -269,6 +299,7 @@ page_top('Detajet e pagesës');
                         <th>Dokumenti</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     <?php foreach ($paymentHistory as $item): ?>
                         <tr>
@@ -276,15 +307,18 @@ page_top('Detajet e pagesës');
                             <td><?= e(payment_date($item['data_pageses'])) ?></td>
                             <td><?= e(payment_method_label($item['metoda'])) ?></td>
                             <td><?= e(payment_money((float)$item['shuma'])) ?></td>
+
                             <td>
                                 <span class="badge <?= e(payment_status_class($item['statusi'])) ?>">
                                     <?= e(payment_status_label($item['statusi'])) ?>
                                 </span>
                             </td>
+
                             <td>
                                 <?php if ($item['statusi'] === 'Paguar'): ?>
-                                    <a href="documents/payment_pdf.php?id=<?= e($item['id']) ?>">
-                                        <i class="bx bxs-file-pdf"></i> PDF
+                                    <a href="<?= e(BASE_URL) ?>documents/payment_pdf.php?id=<?= e($item['id']) ?>">
+                                        <i class="bx bxs-file-pdf"></i>
+                                        PDF
                                     </a>
                                 <?php else: ?>
                                     —
@@ -300,19 +334,22 @@ page_top('Detajet e pagesës');
     <!-- Veprimet -->
     <div class="payment-detail-actions">
         <?php if ($payment['statusi'] === 'Paguar'): ?>
-            <a class="btn primary" href="documents/payment_pdf.php?id=<?= e($payment['id']) ?>">
-                <i class="bx bxs-file-pdf"></i> Shkarko PDF
+            <a class="btn primary" href="<?= e(BASE_URL) ?>documents/payment_pdf.php?id=<?= e($payment['id']) ?>">
+                <i class="bx bxs-file-pdf"></i>
+                Shkarko PDF
             </a>
         <?php endif; ?>
 
         <?php if ($isAdmin && $payment['statusi'] !== 'Paguar' && $payment['rezervimi_status'] !== 'Anuluar'): ?>
-            <a class="btn ghost" href="manage.php?entity=pagesat&action=edit&id=<?= e($payment['id']) ?>">
-                <i class="bx bx-edit-alt"></i> Ndrysho pagesën
+            <a class="btn ghost" href="<?= e(BASE_URL) ?>admin/admin_payments.php?action=edit&amp;id=<?= e($payment['id']) ?>">
+                <i class="bx bx-edit-alt"></i>
+                Ndrysho pagesën
             </a>
         <?php endif; ?>
 
-        <a class="btn ghost" href="reservation_details.php?id=<?= e($payment['rezervimi_id']) ?>">
-            <i class="bx bx-show"></i> Shiko rezervimin
+        <a class="btn ghost" href="<?= e(BASE_URL) ?>reservation_details.php?id=<?= e($payment['rezervimi_id']) ?>">
+            <i class="bx bx-show"></i>
+            Shiko rezervimin
         </a>
     </div>
 </div>

@@ -1,0 +1,36 @@
+/* PANELI I STAFIT */
+.staff-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.staff-services {
+    margin-bottom: 25px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .staff-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .staff-actions .btn {
+        width: 100%;
+        min-width: 0;
+        padding: 12px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .staff-actions {
+        grid-template-columns: 1fr;
+    }
+    .staff-actions .btn {
+        justify-content: flex-start;
+        padding: 13px 16px;
+    }
+}

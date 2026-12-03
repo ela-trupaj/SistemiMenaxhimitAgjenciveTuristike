@@ -1,0 +1,1456 @@
+/* REZERVIMI I OFERTAVE NGA KLIENTI */
+.booking-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin: 0;
+}
+
+.booking-form input[type="number"] {
+    width: 65px;
+    min-width: 65px;
+    max-width: 65px;
+    padding: 12px;
+    margin: 0;
+    border: 1px solid #E8D9DF;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #422D34;
+    outline: none;
+}
+
+.booking-form input[type="number"]:focus {
+    border-color: #A98691;
+}
+
+.booking-form .btn {
+    width: auto;
+    flex-shrink: 0;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    .booking-form {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+/* REZERVIMET E KLIENTIT */
+.booking-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-confirmed {
+    background: #E4F3E9;
+    color: #36734B;
+}
+
+.status-pending {
+    background: #FFF0D9;
+    color: #A87524;
+}
+
+.status-cancelled {
+    background: #F8E2E5;
+    color: #A64050;
+}
+
+/* ANULIMI I REZERVIMIT */
+.cancel-form {
+    margin: 0;
+}
+
+.btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border: 1px solid #EBC7D0;
+    border-radius: 8px;
+    background: #F8E2E5;
+    color: #A64050;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+    white-space: nowrap;
+}
+
+.btn-cancel:hover {
+    background: #A64050;
+    color: #FFFFFF;
+    border-color: #A64050;
+}
+
+/* SHKARKIMI I PDF */
+.btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.btn-pdf:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* STATISTIKAT E PAGESAVE TE KLIENTIT */
+.payment-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.payment-card {
+    background: #FFFFFF;
+    border: 1px solid #E8D9DF;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 8px 25px rgba(66, 45, 52, 0.03);
+}
+
+.payment-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.payment-card-head span {
+    color: #796B70;
+    font-size: 14px;
+}
+
+.payment-card-head i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: #E8D9DF;
+    color: #796B70;
+    font-size: 24px;
+}
+
+.payment-card h2 {
+    color: #422D34;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.payment-card p {
+    font-size: 13px;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 900px) {
+    .payment-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .payment-stats {
+        grid-template-columns: 1fr;
+    }
+    .payment-card {
+        padding: 20px;
+    }
+}
+
+/* PROFILI I KLIENTIT */
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 25px;
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 85px;
+    height: 85px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: #A98691;
+    color: #FFFFFF;
+    font-size: 35px;
+    font-weight: 600;
+}
+
+.profile-header h2 {
+    margin-bottom: 6px;
+}
+
+.profile-header p {
+    margin-bottom: 12px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.profile-form {
+    margin-top: 25px;
+}
+
+.profile-field {
+    margin-bottom: 20px;
+}
+
+.profile-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #422D34;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-field input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #E8D9DF;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #422D34;
+    outline: none;
+    transition: 0.3s ease;
+}
+
+.profile-field input:focus {
+    border-color: #A98691;
+    box-shadow: 0 0 0 3px rgba(169, 134, 145, 0.12);
+}
+
+.profile-password {
+    position: relative;
+}
+
+.profile-password input {
+    padding-right: 45px;
+}
+
+.profile-password .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    width: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #796B70;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.profile-form .btn {
+    margin-top: 5px;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 1100px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .profile-header {
+        gap: 15px;
+    }
+    .profile-avatar {
+        width: 65px;
+        height: 65px;
+        font-size: 28px;
+    }
+    .profile-form .btn {
+        width: 100%;
+    }
+}
+
+/* DESTINACIONET E KLIENTIT */
+.client-destination-filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px;
+}
+
+.client-destination-filters .field {
+    flex: 1 1 240px;
+}
+
+.client-destination-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 24px;
+}
+
+.client-destination-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.client-destination-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(66, 45, 52, 0.10);
+}
+
+.client-destination-photo {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--blush);
+}
+
+.client-destination-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.client-destination-placeholder {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    height: 100%;
+    color: var(--muted);
+}
+
+.client-destination-placeholder i {
+    font-size: 32px;
+}
+
+.client-destination-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+    padding: 22px;
+    overflow-wrap: anywhere;
+}
+
+.client-destination-body h2 {
+    color: var(--primary);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 24px;
+    line-height: 1.3;
+}
+
+.client-destination-location,
+.client-destination-description {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.client-destination-location i {
+    color: var(--rose);
+    font-size: 17px;
+    vertical-align: middle;
+}
+
+.client-destination-description {
+    margin-bottom: 10px;
+    line-height: 1.7;
+}
+
+.client-destination-bottom {
+    display: grid;
+    gap: 14px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+@media (min-width: 1200px) {
+    .client-destination-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .client-destination-filters .btn {
+        flex: 1;
+    }
+}
+
+/* OFERTAT TURISTIKE TE KLIENTIT */
+.client-offer-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto auto;
+    align-items: end;
+    gap: 14px;
+    padding: 20px;
+}
+
+.client-offer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 24px;
+}
+
+.client-offer-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    scroll-margin-top: 20px;
+}
+
+.client-offer-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(66, 45, 52, 0.10);
+}
+
+.client-offer-photo {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--blush);
+}
+
+.client-offer-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.client-offer-placeholder {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    height: 100%;
+    color: var(--muted);
+}
+
+.client-offer-placeholder i {
+    font-size: 32px;
+}
+
+.client-offer-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 12px;
+    padding: 22px;
+}
+
+.client-offer-location,
+.client-offer-meta {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.client-offer-location i,
+.client-offer-meta i {
+    color: var(--rose);
+    font-size: 17px;
+    vertical-align: middle;
+}
+
+.client-offer-body h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    color: var(--primary);
+    font-size: 22px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.client-offer-meta {
+    display: grid;
+    gap: 8px;
+}
+
+.client-offer-bottom {
+    display: grid;
+    gap: 14px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.client-offer-price {
+    color: var(--primary);
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.client-offer-price small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.client-offer-booking {
+    display: grid;
+    gap: 10px;
+}
+
+@media (min-width: 1200px) {
+    .client-offer-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .client-offer-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .client-offer-filters {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* HISTORIKU I REZERVIMEVE TE KLIENTIT */
+.client-booking-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.client-booking-stats .stat-icon.status-confirmed {
+    background: #E4F3E9;
+    color: #36734B;
+}
+
+.client-booking-stats .stat-icon.status-pending {
+    background: #FFF0D9;
+    color: #A87524;
+}
+
+.client-booking-stats .stat-icon.status-cancelled {
+    background: #F8E2E5;
+    color: #A64050;
+}
+
+.client-booking-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    padding: 20px;
+}
+
+.client-booking-list {
+    display: grid;
+    gap: 18px;
+}
+
+.client-booking-card {
+    display: grid;
+    grid-template-columns: minmax(180px, 28%) minmax(0, 1fr);
+    gap: 24px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.client-booking-image {
+    display: grid;
+    place-items: center;
+    min-height: 190px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--blush);
+    color: var(--rose);
+    font-size: 35px;
+}
+
+.client-booking-image img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.client-booking-body {
+    min-width: 0;
+}
+
+.client-booking-top, .client-booking-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.client-booking-body h3 {
+    margin: 7px 0 3px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 22px;
+    color: var(--primary);
+    overflow-wrap: anywhere;
+}
+
+.client-booking-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+    padding: 14px;
+    background: var(--ivory);
+    border-radius: 10px;
+}
+
+.client-booking-meta span, .client-booking-price span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.client-booking-meta strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.client-booking-price strong {
+    color: var(--primary);
+    font-size: 23px;
+}
+
+.client-booking-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+}
+
+.client-booking-card[hidden], #booking-empty[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 1100px) {
+    .client-booking-stats, .client-booking-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .client-booking-card, .client-booking-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .client-booking-card {
+        padding: 14px;
+        gap: 15px;
+    }
+    .client-booking-image {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+    }
+    .client-booking-stats {
+        gap: 10px;
+    }
+    .client-booking-stats .stat-card {
+        padding: 14px;
+    }
+    .client-booking-stats .stat-top {
+        flex-wrap: wrap;
+    }
+    .client-booking-bottom .btn, .client-booking-bottom .cancel-form, .client-booking-bottom .btn-cancel {
+        width: 100%;
+    }
+}
+
+/* STATISTIKAT E REZERVIMEVE TE KLIENTIT */
+.client-booking-stats .stat-card {
+    --stat-color: #694650;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    padding: 20px;
+    border-top: 3px solid var(--stat-color);
+    border-radius: 14px;
+    background: var(--white);
+    overflow: hidden;
+}
+
+.client-booking-stats .stat-card::before,
+.client-booking-stats .stat-card::after {
+    content: none;
+}
+
+.client-booking-stats .stat-card:nth-child(2) {
+    --stat-color: #36734B;
+}
+
+.client-booking-stats .stat-card:nth-child(3) {
+    --stat-color: #A87524;
+}
+
+.client-booking-stats .stat-card:nth-child(4) {
+    --stat-color: #A64050;
+}
+
+.client-booking-stats .stat-top {
+    display: contents;
+}
+
+.client-booking-stats .stat-top span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.client-booking-stats .stat-icon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 42px;
+    height: 42px;
+}
+
+.client-booking-stats .stat-card strong {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    color: var(--stat-color);
+    font-size: 32px;
+    line-height: 42px;
+    text-align: right;
+}
+
+@media (max-width: 650px) {
+    .client-booking-stats .stat-card {
+        padding: 14px;
+    }
+    .client-booking-stats .stat-card strong {
+        font-size: 27px;
+    }
+}
+
+/* PAGESAT E KLIENTIT */
+.client-payment-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.client-payment-stat {
+    --payment-color: var(--primary);
+    --payment-background: var(--blush);
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--payment-color);
+    border-radius: 12px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.client-payment-stat.paid {
+    --payment-color: #36734B;
+    --payment-background: #E4F3E9;
+}
+
+.client-payment-stat.pending {
+    --payment-color: #A87524;
+    --payment-background: #FFF0D9;
+}
+
+.client-payment-stat.failed {
+    --payment-color: #A64050;
+    --payment-background: #F8E2E5;
+}
+
+.client-payment-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.client-payment-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--payment-background);
+    color: var(--payment-color);
+}
+
+.client-payment-icon i {
+    font-size: 22px;
+}
+
+.client-payment-stat strong {
+    color: var(--payment-color);
+    font-size: 28px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.client-payment-stat > span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* KERKIMI DHE FILTRIMI I PAGESAVE */
+.client-payment-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+/* HISTORIKU I PAGESAVE */
+.client-payment-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.client-payment-history-head h2 {
+    color: var(--primary);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.client-payment-history-head span {
+    font-size: 12px;
+}
+
+.client-payment-list {
+    display: grid;
+    gap: 16px;
+}
+
+.client-payment-item {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s ease;
+}
+
+.client-payment-item:hover {
+    border-color: var(--rose);
+}
+
+.client-payment-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.client-payment-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.client-payment-info > div {
+    min-width: 0;
+}
+
+.client-payment-wallet {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: var(--blush);
+    color: var(--primary);
+}
+
+.client-payment-wallet i {
+    font-size: 25px;
+}
+
+.client-payment-info small {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.client-payment-info h3 {
+    color: var(--primary);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 19px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.client-payment-amount {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+.client-payment-amount strong {
+    color: var(--primary);
+    font-size: 23px;
+    font-weight: 700;
+}
+
+/* DETAJET E PAGESES */
+.client-payment-item-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    align-items: center;
+    gap: 20px;
+    padding-top: 18px;
+}
+
+.client-payment-detail {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.client-payment-detail i {
+    flex-shrink: 0;
+    color: var(--rose);
+    font-size: 22px;
+}
+
+.client-payment-detail span {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.client-payment-detail strong {
+    display: block;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.client-payment-document {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.client-payment-document .btn {
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.client-payment-document .muted {
+    max-width: 180px;
+    font-size: 12px;
+    text-align: right;
+}
+
+.client-payment-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 220px;
+    padding: 35px 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--white);
+    text-align: center;
+}
+
+.client-payment-empty i {
+    margin-bottom: 8px;
+    color: var(--rose);
+    font-size: 35px;
+}
+
+.client-payment-empty h3 {
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.client-payment-item[hidden],
+.client-payment-empty[hidden] {
+    display: none !important;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 1100px) {
+    .client-payment-stat {
+        padding: 18px;
+    }
+    .client-payment-stat strong {
+        font-size: 24px;
+    }
+    .client-payment-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .client-payment-filters .field:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .client-payment-stats {
+        gap: 12px;
+    }
+    .client-payment-stat {
+        padding: 16px;
+    }
+    .client-payment-stat strong {
+        font-size: 21px;
+    }
+    .client-payment-item-footer {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .client-payment-document {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+    }
+    .client-payment-document .muted {
+        max-width: none;
+        text-align: left;
+    }
+}
+
+@media (max-width: 600px) {
+    .client-payment-stats {
+        grid-template-columns: 1fr;
+    }
+    .client-payment-stat-top {
+        margin-bottom: 10px;
+    }
+    .client-payment-stat strong {
+        font-size: 26px;
+    }
+    .client-payment-filters {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 14px;
+    }
+    .client-payment-item {
+        padding: 16px;
+    }
+    .client-payment-item-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    .client-payment-info {
+        gap: 12px;
+    }
+    .client-payment-info h3 {
+        font-size: 17px;
+    }
+    .client-payment-wallet {
+        width: 42px;
+        height: 42px;
+    }
+    .client-payment-amount {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+    .client-payment-amount strong {
+        font-size: 22px;
+    }
+    .client-payment-item-footer {
+        grid-template-columns: 1fr;
+    }
+    .client-payment-document .btn {
+        width: 100%;
+    }
+    .client-payment-history-head h2 {
+        font-size: 20px;
+    }
+}
+
+/* BALLINA E KLIENTIT */
+.client-home-hero {
+    display: flex;
+    min-height: 240px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--primary);
+    color: var(--white);
+}
+
+.client-home-welcome {
+    flex: 1;
+    min-width: 0;
+    padding: clamp(24px, 4vw, 44px);
+    align-self: center;
+}
+
+.client-home-welcome h1 {
+    margin: 10px 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.client-home-welcome p {
+    max-width: 490px;
+    margin-bottom: 22px;
+    color: var(--blush);
+    font-size: 14px;
+}
+
+.client-home-welcome .btn {
+    background: var(--ivory);
+    color: var(--primary);
+}
+
+.client-home-welcome .btn:hover {
+    background: var(--blush);
+}
+
+.client-home-hero-image {
+    display: block;
+    width: 40%;
+    min-width: 0;
+    object-fit: cover;
+}
+
+/* STATISTIKAT E KLIENTIT */
+.client-home-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.client-home-stat {
+    --home-color: var(--primary);
+    --home-tint: var(--blush);
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--home-color);
+    border-radius: 12px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.client-home-stat.confirmed {
+    --home-color: #36734B;
+    --home-tint: #E4F3E9;
+}
+
+.client-home-stat > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.client-home-stat i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--home-tint);
+    color: var(--home-color);
+    font-size: 22px;
+}
+
+.client-home-stat strong {
+    color: var(--home-color);
+    font-size: clamp(20px, 2vw, 28px);
+    overflow-wrap: anywhere;
+}
+
+.client-home-stat span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* OFERTAT TURISTIKE NE BALLINE */
+.client-home-section {
+    margin-bottom: 30px;
+}
+
+.client-home-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.client-home-heading h2 {
+    color: var(--primary);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.client-home-heading p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.client-home-offers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.client-home-offers.two-offers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.client-home-offer {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.client-home-photo {
+    display: grid;
+    place-items: center;
+    height: 190px;
+    overflow: hidden;
+    background: var(--blush);
+    color: var(--rose);
+    font-size: 32px;
+}
+
+.client-home-photo img {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.client-home-offer-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+}
+
+.client-home-location,
+.client-home-offer-body p {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.client-home-location:hover {
+    color: var(--primary);
+}
+
+.client-home-offer-body h3 {
+    color: var(--primary);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 19px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.client-home-offer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.client-home-offer-footer strong {
+    display: block;
+    color: var(--primary);
+    font-size: 21px;
+}
+
+.client-home-offer-footer small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.client-home-offer-footer .btn {
+    padding: 9px 13px;
+    font-size: 12px;
+}
+
+/* REZERVIMET E FUNDIT */
+.client-home-bookings {
+    padding: 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.client-home-booking {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.client-home-booking:last-child {
+    border-bottom: none;
+}
+
+.client-home-booking > i {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--ivory);
+    color: var(--rose);
+    font-size: 22px;
+}
+
+.client-home-booking-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.client-home-booking-info h3 {
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.client-home-booking-info small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 1200px) {
+    .client-home-offers {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .client-home-hero {
+        flex-direction: column;
+    }
+
+    .client-home-welcome {
+        align-self: stretch;
+    }
+
+    .client-home-hero-image {
+        width: 100%;
+        height: 170px;
+    }
+
+    .client-home-stats,
+    .client-home-offers,
+    .client-home-offers.two-offers {
+        grid-template-columns: 1fr;
+    }
+
+    .client-home-heading h2 {
+        font-size: 21px;
+    }
+
+    .client-home-bookings {
+        padding: 0 14px;
+    }
+
+    .client-home-booking {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .client-home-booking-info {
+        flex-basis: calc(100% - 52px);
+    }
+
+    .client-home-booking .booking-status {
+        margin-left: 52px;
+    }
+}

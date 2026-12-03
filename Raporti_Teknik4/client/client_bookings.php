@@ -53,6 +53,8 @@ $stmt = $db->prepare("
         r.id,
         o.titulli AS oferta,
         d.emri AS destinacioni,
+        d.shteti,
+        COALESCE(NULLIF(o.foto, ''), d.foto) AS foto,
         r.numri_personave,
         r.data_rezervimit,
         o.data_nisjes,
@@ -73,6 +75,14 @@ $stmt = $db->prepare("
 
 $stmt->execute([$clientId]);
 $rezervimet = $stmt->fetchAll();
+
+$statistikat = array_count_values(array_column($rezervimet, 'statusi'));
+$kartat = [
+    ['Gjithsej', count($rezervimet), 'bx-calendar', ''],
+    ['Konfirmuar', $statistikat['Konfirmuar'] ?? 0, 'bx-calendar-check', 'status-confirmed'],
+    ['Në pritje', $statistikat['Ne pritje'] ?? 0, 'bx-time-five', 'status-pending'],
+    ['Anuluar', $statistikat['Anuluar'] ?? 0, 'bx-calendar-x', 'status-cancelled']
+];
 
 page_top('Rezervimet e mia');
 ?>
@@ -96,123 +106,129 @@ page_top('Rezervimet e mia');
     </div>
 <?php endif; ?>
 
-<!-- Historiku i rezervimeve -->
-<div class="panel">
+<!-- Statistikat e rezervimeve -->
+<div class="client-booking-stats">
+    <?php foreach ($kartat as [$label, $total, $icon, $class]): ?>
+        <div class="stat-card">
+            <div class="stat-top">
+                <span><?= e($label) ?></span>
+                <div class="stat-icon <?= e($class) ?>"><i class="bx <?= e($icon) ?>"></i></div>
+            </div>
+            <strong><?= e($total) ?></strong>
+        </div>
+    <?php endforeach; ?>
+</div>
 
-    <div class="panel-head">
-        <h2>Historiku i rezervimeve</h2>
+<!-- Kerkimi dhe filtrimi -->
+<div class="client-booking-filters panel">
+    <div class="field">
+        <label for="booking-search">Kërko rezervimin</label>
+        <input type="search" id="booking-search" placeholder="Kërko ofertën ose destinacionin...">
     </div>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Oferta</th>
-                    <th>Destinacioni</th>
-                    <th>Persona</th>
-                    <th>Data e rezervimit</th>
-                    <th>Nisja</th>
-                    <th>Kthimi</th>
-                    <th>Çmimi total</th>
-                    <th>Statusi</th>
-                    <th>Veprimet</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <?php foreach ($rezervimet as $rezervim): ?>
-
-                    <?php
-                    // Percaktimi i statusit te rezervimit
-                    $statusClass = match ($rezervim['statusi']) {
-                        'Konfirmuar' => 'status-confirmed',
-                        'Ne pritje' => 'status-pending',
-                        'Anuluar' => 'status-cancelled',
-                        default => ''
-                    };
-
-                    $statusLabel = match ($rezervim['statusi']) {
-                        'Konfirmuar' => 'Konfirmuar',
-                        'Ne pritje' => 'Në pritje',
-                        'Anuluar' => 'Anuluar',
-                        default => 'I panjohur'
-                    };
-                    ?>
-
-                    <tr>
-                        <td>#<?= e($rezervim['id']) ?></td>
-                        <td><?= e($rezervim['oferta']) ?></td>
-                        <td><?= e($rezervim['destinacioni']) ?></td>
-                        <td><?= e($rezervim['numri_personave']) ?></td>
-
-                        <td>
-                            <?= $rezervim['data_rezervimit'] ? e(date('d.m.Y', strtotime($rezervim['data_rezervimit']))) : '—' ?>
-                        </td>
-
-                        <td>
-                            <?= e(date('d.m.Y', strtotime($rezervim['data_nisjes']))) ?>
-                        </td>
-
-                        <td>
-                            <?= e(date('d.m.Y', strtotime($rezervim['data_kthimit']))) ?>
-                        </td>
-
-                        <td>
-                            <?= e(number_format((float)$rezervim['cmimi_total'], 2)) ?> €
-                        </td>
-
-                        <td>
-                            <span class="booking-status <?= e($statusClass) ?>">
-                                <?= e($statusLabel) ?>
-                            </span>
-                        </td>
-
-                        <td>
-                            <?php if ($rezervim['statusi'] === 'Ne pritje' && !(bool)$rezervim['ka_pagesa_aktive']): ?>
-
-                                <!-- Anulimi i rezervimit -->
-                                <form method="POST" class="cancel-form" onsubmit="return confirm('A jeni të sigurt që dëshironi ta anuloni rezervimin?');">
-
-                                    <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
-                                    <input type="hidden" name="rezervimi_id" value="<?= e($rezervim['id']) ?>">
-                                    <button type="submit" class="btn-cancel" data-loading="Duke anuluar...">
-                                        <i class="bx bx-x"></i>
-                                        Anulo
-                                    </button>
-
-                                </form>
-
-                            <?php elseif ($rezervim['statusi'] === 'Ne pritje'): ?>
-                                <span class="muted">Kontaktoni agjencinë</span>
-                            <?php elseif ($rezervim['statusi'] === 'Konfirmuar'): ?>
-
-                                <!-- Shkarkimi i konfirmimit ne PDF -->
-                                <a href="../documents/booking_pdf.php?id=<?= e($rezervim['id']) ?>" class="btn btn-pdf" title="Shkarko konfirmimin e rezervimit">
-                                    <i class="bx bxs-file-pdf"></i>
-                                    PDF
-                                </a>
-
-                            <?php else: ?>
-
-                                <span class="muted"> — </span>
-
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-
-                <?php endforeach; ?>
-
-                <?php if (!$rezervimet): ?>
-                    <tr>
-                        <td colspan="10" class="empty">
-                            Nuk ke ende rezervime.
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+    <div class="field">
+        <label for="booking-status-filter">Statusi</label>
+        <select id="booking-status-filter">
+            <option value="">Të gjitha rezervimet</option>
+            <option value="Konfirmuar">Konfirmuar</option>
+            <option value="Ne pritje">Në pritje</option>
+            <option value="Anuluar">Anuluar</option>
+        </select>
     </div>
 </div>
+
+<!-- Historiku i rezervimeve -->
+<div class="panel-head client-booking-heading">
+    <h2>Historiku i rezervimeve</h2>
+    <span class="muted" id="booking-count" aria-live="polite"><?= count($rezervimet) ?> rezervime</span>
+</div>
+<div class="client-booking-list">
+    <?php foreach ($rezervimet as $rezervim): ?>
+        <?php
+        $statusClass = match ($rezervim['statusi']) {
+            'Konfirmuar' => 'status-confirmed',
+            'Ne pritje' => 'status-pending',
+            'Anuluar' => 'status-cancelled',
+            default => ''
+        };
+        $statusLabel = match ($rezervim['statusi']) {
+            'Konfirmuar' => 'Konfirmuar',
+            'Ne pritje' => 'Në pritje',
+            'Anuluar' => 'Anuluar',
+            default => 'I panjohur'
+        };
+        ?>
+        <article class="client-booking-card" data-status="<?= e($rezervim['statusi']) ?>" data-search="<?= e($rezervim['oferta'] . ' ' . $rezervim['destinacioni'] . ' ' . $rezervim['shteti'] . ' #' . $rezervim['id']) ?>">
+            <div class="client-booking-image">
+                <?php if (!empty($rezervim['foto'])): ?>
+                    <img src="<?= e(BASE_URL . $rezervim['foto']) ?>" alt="<?= e($rezervim['destinacioni']) ?>" loading="lazy">
+                <?php else: ?>
+                    <i class="bx bx-image" aria-hidden="true"></i>
+                <?php endif; ?>
+            </div>
+            <div class="client-booking-body">
+                <div class="client-booking-top">
+                    <span class="muted">Rezervimi #<?= e($rezervim['id']) ?></span>
+                    <span class="booking-status <?= e($statusClass) ?>"><?= e($statusLabel) ?></span>
+                </div>
+                <h3><?= e($rezervim['oferta']) ?></h3>
+                <p class="muted"><i class="bx bx-map-pin"></i> <?= e($rezervim['destinacioni'] . ', ' . $rezervim['shteti']) ?></p>
+                <div class="client-booking-meta">
+                    <div><span>Nisja</span><strong><?= e(date('d.m.Y', strtotime($rezervim['data_nisjes']))) ?></strong></div>
+                    <div><span>Kthimi</span><strong><?= e(date('d.m.Y', strtotime($rezervim['data_kthimit']))) ?></strong></div>
+                    <div><span>Persona</span><strong><?= e($rezervim['numri_personave']) ?></strong></div>
+                    <div><span>Data e rezervimit</span><strong><?= $rezervim['data_rezervimit'] ? e(date('d.m.Y', strtotime($rezervim['data_rezervimit']))) : '—' ?></strong></div>
+                </div>
+                
+                <div class="client-booking-bottom">
+                    <div class="client-booking-price"><span>Çmimi total</span><strong><?= e(number_format((float)$rezervim['cmimi_total'], 2)) ?> €</strong></div>
+                    <?php if ($rezervim['statusi'] === 'Ne pritje' && !(bool)$rezervim['ka_pagesa_aktive']): ?>
+                        <form method="POST" class="cancel-form" onsubmit="return confirm('A jeni të sigurt që dëshironi ta anuloni rezervimin?');">
+                            <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+                            <input type="hidden" name="rezervimi_id" value="<?= e($rezervim['id']) ?>">
+                            <button type="submit" class="btn-cancel" data-loading="Duke anuluar..."><i class="bx bx-x"></i> Anulo rezervimin</button>
+                        </form>
+
+                    <?php elseif ($rezervim['statusi'] === 'Ne pritje'): ?>
+                        <span class="muted">Kontaktoni agjencinë</span>
+
+                    <?php elseif ($rezervim['statusi'] === 'Konfirmuar'): ?>
+                        <a href="../documents/booking_pdf.php?id=<?= e($rezervim['id']) ?>" class="btn primary btn-pdf"><i class="bx bxs-file-pdf"></i> Shkarko PDF</a>
+                    <?php endif; ?>
+
+                </div>
+            </div>
+        </article>
+    <?php endforeach; ?>
+</div>
+<div class="panel empty" id="booking-empty" <?= $rezervimet ? 'hidden' : '' ?>>
+    <?= $rezervimet ? 'Nuk u gjet asnjë rezervim.' : 'Nuk ke ende rezervime.' ?>
+</div>
+
+<script>
+    const bookingSearch = document.getElementById('booking-search');
+    const bookingStatus = document.getElementById('booking-status-filter');
+    const bookingCards = document.querySelectorAll('.client-booking-card');
+    const bookingEmpty = document.getElementById('booking-empty');
+    const bookingCount = document.getElementById('booking-count');
+
+    function filterBookings() {
+        const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const query = normalize(bookingSearch.value.trim());
+        let count = 0;
+
+        bookingCards.forEach(card => {
+            const matchesSearch = normalize(card.dataset.search).includes(query);
+            const matchesStatus = !bookingStatus.value || card.dataset.status === bookingStatus.value;
+            card.hidden = !(matchesSearch && matchesStatus);
+            if (!card.hidden) count++;
+        });
+
+        bookingCount.textContent = count + ' rezervime';
+        bookingEmpty.hidden = count !== 0;
+    }
+
+    bookingSearch.addEventListener('input', filterBookings);
+    bookingStatus.addEventListener('change', filterBookings);
+</script>
 
 <?php page_bottom(); ?>
