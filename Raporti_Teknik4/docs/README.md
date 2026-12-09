@@ -1,56 +1,45 @@
 # LUNÉA Voyages
 
-## Përshkrimi i projektit
-
-LUNÉA Voyages është një sistem web për menaxhimin e agjencive turistike. Sistemi mundëson menaxhimin e destinacioneve,ofertave turistike, rezervimeve, pagesave dhe përdoruesve.
+Sistem web për menaxhimin e një agjencie turistike: destinacionet, ofertat, rezervimet, pagesat dhe përdoruesit.
 
 ## Funksionalitetet
 
-### Administratori
-- Menaxhimi i destinacioneve dhe ofertave turistike
-- Menaxhimi i rezervimeve dhe pagesave
-- Krijimi i llogarive të stafit
-- Shikimi i detajeve të destinacioneve, ofertave dhe rezervimeve
+- **Administratori:** menaxhon destinacionet, ofertat, rezervimet dhe pagesat, si dhe krijon llogaritë e stafit.
+- **Stafi:** menaxhon rezervimet dhe pagesat.
+- **Klienti:** regjistrohet, kërkon oferta, rezervon, anulon rezervime dhe shkarkon dokumente PDF.
+- **API JSON:** ofron funksionalitete për destinacionet, ofertat, rezervimet dhe pagesat.
 
-### Stafi
-- Menaxhimi i rezervimeve
-- Menaxhimi i pagesave
+## Teknologjitë
 
-### Klienti
-- Regjistrimi dhe autentikimi
-- Kërkimi dhe shikimi i ofertave turistike
-- Rezervimi i ofertave
-- Shikimi dhe anulimi i rezervimeve
-- Shkarkimi i dokumenteve PDF
+HTML, CSS, JavaScript, PHP, MySQL, PDO, Composer, Dompdf, Laragon.
 
-## Teknologjitë dhe mjetet
+## Instalimi
 
-- Frontend: HTML, CSS, JavaScript
-- Backend: PHP
-- Databaza: MySQL
-- Menaxhimi i varësive: Composer
-- Gjenerimi i dokumenteve PDF: Dompdf
-- API: REST API (JSON)
-- Mjedisi i zhvillimit: Laragon
+1. Instaloni Laragon dhe aktivizoni Apache dhe MySQL.
+2. Vendoseni projektin në `C:\laragon\www\agjencia\Raporti_Teknik4\`.
+3. Instaloni Composer (nëse mungon) dhe në folderin e projektit ekzekutoni:
+   ```bash
+   composer install
+   ```
 
-## Instalimi dhe ekzekutimi
+4. Në phpMyAdmin importoni `database/schema.sql`, i cili krijon databazën `agjencia_turistike` dhe tabelat.
+5. Kontrolloni parametrat e lidhjes në `database/config.php`.
+6. Hapeni projektin në: `http://localhost/agjencia/Raporti_Teknik4/index.php`.
 
-- Importimi i databazës në MySQL.
-- Konfigurimi i lidhjes me databazën.
-- Instalimi i varësive me `composer install`.
-- Ekzekutimi i projektit në Laragon përmes localhost.
+## Llogaritë
 
-### Administratori
+- **Klienti:** krijohet përmes regjistrimit.
+- **Administratori:** krijohet paraprakisht në databazë dhe kyçet në sistem përmes kredencialeve të përcaktuara.
+- **Stafi:** krijohet nga administratori.
 
-- Email: admin@nexora.local
-- Fjalëkalimi: Admin2026!
+## Struktura e projektit
 
-### Klienti
+`admin/`, `staff/`, `client/`, `api/`, `assets/`, `database/`, `documents/`, `includes/`, `docs/`.
 
-- Email: ela@test.com
-- Fjalëkalimi: Klient2026!
+## Dokumentimi i API-së
 
-### Stafi
+Shihni [docs/API.md](docs/API.md).
 
-- Email: staf@nexora.local
-- Fjalëkalimi: Staf2026!
+## Deployment
+
+Projekti aktualisht ekzekutohet vetëm lokalisht dhe nuk ka URL publike.
