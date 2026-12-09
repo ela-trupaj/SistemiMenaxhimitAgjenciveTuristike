@@ -8,10 +8,10 @@ function redirect_by_role(array $user): never
 {
     switch ((int)$user['roli_id']) {
         case ROLE_ADMIN:
-            redirect(BASE_URL . 'dashboard.php');
+            redirect(BASE_URL . 'admin/admin.php');
 
         case ROLE_STAFF:
-            redirect(BASE_URL . 'staff.php');
+            redirect(BASE_URL . 'staff/staff.php');
 
         case ROLE_CLIENT:
             redirect(BASE_URL . 'client/client.php');
@@ -40,10 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validimi i te dhenave
     if ($email === '' || $password === '') {
         $error = 'Ju lutem plotësoni email-in dhe fjalëkalimin.';
-
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Email adresa nuk është e vlefshme.';
-
     } else {
         try {
             // Kerkimi i perdoruesit ne databaze
@@ -59,7 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Verifikimi i fjalekalimit
             if ($user && password_verify($password, $user['fjalekalimi'])) {
-
                 session_regenerate_id(true);
 
                 // Ruajtja e te dhenave ne sesion
@@ -70,7 +67,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $error = 'Email ose fjalëkalim i pasaktë.';
-
         } catch (PDOException $e) {
             error_log($e->getMessage());
             $error = 'Ndodhi një gabim gjatë kyçjes. Provoni përsëri.';
@@ -85,7 +81,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>LUNÉA Voyages | Kyçu</title>
 
     <!-- CSS Link -->
@@ -132,17 +127,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <!-- Mesazhi i gabimit -->
                     <?php if ($error !== ''): ?>
-
                         <div class="auth-error" role="alert">
                             <i class="bx bx-error-circle"></i>
                             <?= e($error) ?>
                         </div>
-
                     <?php endif; ?>
 
                     <!-- Forma e autentikimit -->
                     <form method="POST" class="auth-form">
-
                         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
 
                         <!-- Email -->
@@ -151,7 +143,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             <div class="input-wrap">
                                 <i class="bx bx-envelope"></i>
-
                                 <input type="email" id="email" name="email" placeholder="Shkruaj email-in" value="<?= e($email) ?>" maxlength="190" autocomplete="username" required>
                             </div>
                         </div>
@@ -162,7 +153,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             <div class="input-wrap">
                                 <i class="bx bx-lock-alt"></i>
-
                                 <input type="password" id="password" name="password" placeholder="Shkruaj fjalëkalimin" autocomplete="current-password" required>
 
                                 <button type="button" class="password-toggle" aria-label="Shfaq fjalëkalimin" aria-pressed="false">
@@ -175,7 +165,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <button type="submit" class="auth-submit" data-loading="Duke u kyçur...">
                             Kyçu
                         </button>
-
                     </form>
 
                     <!-- Regjistrimi -->
@@ -186,10 +175,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <a href="register.php" class="auth-outline">
                         Regjistrohu këtu
                     </a>
-
                 </div>
             </section>
-
         </div>
     </main>
 
@@ -201,7 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </footer>
 
     <!-- JavaScript Link -->
-    <script src="assets/auth.js?v=2" defer"></script>
+    <script src="assets/auth.js?v=2" defer></script>
 
 </body>
 </html>
