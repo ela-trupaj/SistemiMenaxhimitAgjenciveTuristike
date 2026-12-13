@@ -124,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>LUNÉA Voyages | Regjistrohu</title>
 
     <!-- CSS Link -->
-    <link rel="stylesheet" href="assets/auth.css">
+    <link rel="stylesheet" href="assets/auth.css?v=2">
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -193,7 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         <!-- Email -->
                         <div class="field">
-                            <label for="email">Email adresa</label>
+                            <label for="email">Adresa e email-it</label>
 
                             <div class="input-wrap">
                                 <i class="bx bx-envelope"></i>
@@ -263,7 +263,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </footer>
 
     <!-- JavaScript Link -->
-    <script src="assets/auth.js"></script>
+    <script src="assets/auth.js?v=2" defer></script>
 
 </body>
 </html>

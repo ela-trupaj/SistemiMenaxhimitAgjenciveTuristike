@@ -247,7 +247,7 @@ page_top('Detajet e ofertës');
             <?php if (!empty(trim($offer['paketa_perfshin'] ?? ''))): ?>
                 <ul class="package-list">
                     <?php foreach (preg_split('/\R/', $offer['paketa_perfshin']) as $item): ?>
-                        <?php if (trim($item) !== ''): ?>
+                        <?php if (preg_match('/[\p{L}\p{N}]/u', $item)): ?>
                             <li>
                                 <i class="bx bx-check"></i>
                                 <span><?= e(trim($item)) ?></span>
@@ -266,7 +266,7 @@ page_top('Detajet e ofertës');
             <?php if (!empty(trim($offer['paketa_nuk_perfshin'] ?? ''))): ?>
                 <ul class="package-list">
                     <?php foreach (preg_split('/\R/', $offer['paketa_nuk_perfshin']) as $item): ?>
-                        <?php if (trim($item) !== ''): ?>
+                        <?php if (preg_match('/[\p{L}\p{N}]/u', $item)): ?>
                             <li>
                                 <i class="bx bx-x"></i>
                                 <span><?= e(trim($item)) ?></span>

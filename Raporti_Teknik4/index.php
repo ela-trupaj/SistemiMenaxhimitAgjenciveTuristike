@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 require __DIR__ . '/includes/bootstrap.php';
 
-// Ofertat e fundit aktive
 $ofertat = $db->query("
     SELECT o.*, d.emri AS destinacioni, d.shteti,
            d.foto AS destinacion_foto,
@@ -28,16 +27,14 @@ $ofertat = $db->query("
 
     <title>LUNÉA Voyages | Travel Agency</title>
 
-    <!-- GOOGLE FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <!-- BOXICONS -->
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 
-    <!-- CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/calendar.css">
 
     <style>
         #page-loader {
@@ -110,7 +107,6 @@ $ofertat = $db->query("
             }
         }
 
-        /* RESPONSIVE - TABLET */
         @media (max-width: 768px) {
             .loader-brand h2 {
                 font-size: 38px;
@@ -123,7 +119,6 @@ $ofertat = $db->query("
             }
         }
 
-        /* RESPONSIVE - MOBILE */
         @media (max-width: 480px) {
             #page-loader {
                 gap: 16px;
@@ -167,7 +162,6 @@ $ofertat = $db->query("
 
 <body>
 
-    <!-- PAGE LOADER -->
     <div id="page-loader" role="status">
         <div class="loader-brand">
             <h2>LUNÉA</h2>
@@ -179,7 +173,6 @@ $ofertat = $db->query("
         <p id="loader-message">Duke u ngarkuar...</p>
     </div>
 
-    <!-- HEADER -->
     <header class="site-header">
         <nav class="navbar container" aria-label="Navigimi kryesor">
             <a href="#ballina" class="brand" aria-label="LUNÉA Voyages - Ballina">
@@ -221,7 +214,6 @@ $ofertat = $db->query("
 
     <main>
 
-        <!-- HERO SECTION -->
         <section class="hero" id="ballina">
             <div class="hero-shade"></div>
 
@@ -247,11 +239,9 @@ $ofertat = $db->query("
             </div>
         </section>
 
-        <!-- SEARCH SECTION -->
         <section class="search-area container" aria-label="Kërko oferta turistike">
             <form class="search-panel" id="search-form" action="offers.php" method="get">
 
-                <!-- DESTINACIONI -->
                 <div class="search-field destination-field">
                     <i class="bx bx-map"></i>
 
@@ -266,91 +256,106 @@ $ofertat = $db->query("
                     </span>
                 </div>
 
-                <!-- DATA E NISJES -->
-                <label class="search-field">
+                <div class="search-field">
                     <i class="bx bx-calendar"></i>
 
                     <span>
-                        <strong>Data e nisjes</strong>
-                        <input type="date" id="departure" name="departure" aria-label="Data e nisjes" required>
+                        <strong>Datat</strong>
+
+                        <button type="button" class="date-trigger" id="date-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-popup">
+                            <span id="date-label">Zgjidh datat</span>
+                        </button>
                     </span>
-                </label>
 
-                <!-- DATA E KTHIMIT -->
-                <label class="search-field">
-                    <i class="bx bx-calendar"></i>
+                    <input type="hidden" id="departure" name="departure">
+                    <input type="hidden" id="return-date" name="return_date">
+                </div>
 
-                    <span>
-                        <strong>Data e kthimit</strong>
-                        <input type="date" id="return-date" name="return_date" aria-label="Data e kthimit" required>
-                    </span>
-                </label>
+                <div class="date-popup" id="date-popup" role="dialog" aria-label="Zgjidh datat" hidden></div>
 
-                <!-- UDHETARET -->
-                <label class="search-field">
+                <div class="search-field">
                     <i class="bx bx-group"></i>
-
                     <span>
                         <strong>Udhëtarët</strong>
-
-                        <select id="travelers" name="travelers" aria-label="Numri i udhëtarëve">
-                            <option value="1">1 person</option>
-                            <option value="2">2 persona</option>
-                            <option value="3">3 persona</option>
-                            <option value="4">4 persona</option>
-                            <option value="5">5 persona</option>
-                            <option value="6">6 persona</option>
-                        </select>
+                        <button type="button" class="date-trigger" id="guest-trigger" aria-expanded="false">1 i rritur · 0 fëmijë · 1 dhomë</button>
                     </span>
-                </label>
+                    <input type="hidden" id="travelers" name="travelers" value="1">
+                </div>
+
+                <div class="date-popup guest-popup" id="guest-popup" hidden>
+                    <div class="guest-row" data-type="adults">
+                        <span>Të rritur</span>
+                        <div class="stepper">
+                            <button type="button" data-step="-1">−</button>
+                            <output>1</output>
+                            <button type="button" data-step="1">+</button>
+                        </div>
+                    </div>
+
+                    <div class="guest-row" data-type="children">
+                        <span>Fëmijë</span>
+                        <div class="stepper">
+                            <button type="button" data-step="-1">−</button>
+                            <output>0</output>
+                            <button type="button" data-step="1">+</button>
+                        </div>
+                    </div>
+
+                    <div class="guest-row" data-type="rooms">
+                        <span>Dhoma</span>
+                        <div class="stepper">
+                            <button type="button" data-step="-1">−</button>
+                            <output>1</output>
+                            <button type="button" data-step="1">+</button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="guest-done">Gati</button>
+                </div>
 
                 <button type="submit" class="btn search-btn">
                     <i class="bx bx-search"></i>
-                    Kërko Oferta
+                    Kërko
                 </button>
             </form>
 
             <p class="search-feedback" id="search-feedback" role="status" aria-live="polite"></p>
         </section>
 
-        <!-- TRAVEL STORY SECTION -->
         <section class="travel-story" id="rreth-nesh" aria-labelledby="travel-story-title">
             <div class="container travel-story-grid">
                 <div class="travel-story-content">
-                    <span class="travel-story-eyebrow">LUNÉA VOYAGES · EXPLORE MORE</span>
+                    <span class="travel-story-eyebrow">Rreth nesh</span>
 
                     <h2 id="travel-story-title">Udhëtime që kthehen në <em>kujtime.</em></h2>
 
-                    <p>Çdo destinacion ka një histori për të treguar. Ne ju ndihmojmë të zbuloni vende të reja dhe të krijoni momente që mbeten gjatë.</p>
+                    <p>LUNÉA Voyages është agjenci udhëtimesh që ju ndihmon ta gjeni dhe ta planifikoni udhëtimin tuaj. Në faqen tonë mund t'i shfletoni destinacionet, t'i shihni detajet e secilës ofertë dhe të bëni rezervimin online.</p>
 
                     <a class="travel-story-link" href="#destinacionet">
                         Eksploro destinacionet
                         <i class="bx bx-right-arrow-alt" aria-hidden="true"></i>
                     </a>
 
-                    <span class="travel-story-signature">Zbuloni botën përtej së zakonshmes.</span>
                 </div>
 
                 <div class="travel-story-visual">
-                    <img src="assets/images/Home.png" alt="Pamje e një destinacioni bregdetar" loading="lazy">
-                    <span class="travel-story-caption">ARTI I UDHËTIMIT · LUNÉA</span>
+                    <img src="assets/images/image.png" alt="Pamje e një destinacioni bregdetar" loading="lazy">
+                    <span class="travel-story-caption">LIQENI COMO · ITALI</span>
                 </div>
             </div>
         </section>
 
-        <!-- DESTINATIONS SECTION -->
         <section class="destinations-section" id="destinacionet">
             <div class="container">
                 <div class="section-heading centered">
-                    <h2>Destinacionet Popullore</h2>
-                    <p>Zbuloni destinacionet më të kërkuara nga udhëtarët tanë.</p>
+                    <h2>Destinacionet popullore</h2>
+                    <p>Zbuloni disa nga destinacionet tona më të bukura.</p>
                 </div>
 
                 <div class="destinations-wrap">
                     <div class="destinations-track" id="destinations-track">
 
-                        <!-- ROME -->
-                        <a href="offers.php?destination=Rom%C3%AB" class="destination-card" data-destination="Romë" style="--card-image:url('../images/Rome.png')">
+                        <a href="destinations.php" class="destination-card" data-destination="Romë" style="--card-image:url('../images/Rome.png')">
                             <span>
                                 <i class="bx bxs-map"></i>
                                 <b>Romë</b>
@@ -358,8 +363,7 @@ $ofertat = $db->query("
                             </span>
                         </a>
 
-                        <!-- DUBAI -->
-                        <a href="offers.php?destination=Dubai" class="destination-card" data-destination="Dubai" style="--card-image:url('../images/Dubai .png')">
+                        <a href="destinations.php" class="destination-card" data-destination="Dubai" style="--card-image:url('../images/Dubai .png')">
                             <span>
                                 <i class="bx bxs-map"></i>
                                 <b>Dubai</b>
@@ -367,8 +371,7 @@ $ofertat = $db->query("
                             </span>
                         </a>
 
-                        <!-- SANTORINI -->
-                        <a href="offers.php?destination=Santorini" class="destination-card" data-destination="Santorini" style="--card-image:url('../images/Santorin.png')">
+                        <a href="destinations.php" class="destination-card" data-destination="Santorini" style="--card-image:url('../images/Santorin.png')">
                             <span>
                                 <i class="bx bxs-map"></i>
                                 <b>Santorini</b>
@@ -376,8 +379,7 @@ $ofertat = $db->query("
                             </span>
                         </a>
 
-                        <!-- ISTANBUL -->
-                        <a href="offers.php?destination=Stamboll" class="destination-card" data-destination="Stamboll" style="--card-image:url('../images/Instambul.png')">
+                        <a href="destinations.php" class="destination-card" data-destination="Stamboll" style="--card-image:url('../images/Instambul.png')">
                             <span>
                                 <i class="bx bxs-map"></i>
                                 <b>Stamboll</b>
@@ -385,8 +387,7 @@ $ofertat = $db->query("
                             </span>
                         </a>
 
-                        <!-- PARIS -->
-                        <a href="offers.php?destination=Paris" class="destination-card" data-destination="Paris" style="--card-image:url('../images/Paris.png')">
+                        <a href="destinations.php" class="destination-card" data-destination="Paris" style="--card-image:url('../images/Paris.png')">
                             <span>
                                 <i class="bx bxs-map"></i>
                                 <b>Paris</b>
@@ -402,12 +403,11 @@ $ofertat = $db->query("
             </div>
         </section>
 
-        <!-- OFFERS SECTION -->
         <section class="offers-section" id="ofertat">
             <div class="container">
                 <div class="offers-heading">
                     <div class="section-heading">
-                        <h2>Paketat më të Fundit</h2>
+                        <h2>Paketat më të fundit</h2>
                         <p>Oferta speciale për udhëtimet tuaja të ardhshme.</p>
                     </div>
 
@@ -469,7 +469,6 @@ $ofertat = $db->query("
             </div>
         </section>
 
-        <!-- FEATURES SECTION -->
         <section class="features-section" aria-labelledby="features-title">
             <div class="container">
                 <div class="section-heading centered">
@@ -518,7 +517,6 @@ $ofertat = $db->query("
         </section>
     </main>
 
-    <!-- FOOTER -->
     <footer class="footer" id="kontakti">
         <div class="footer-container">
             <div class="footer-about">
@@ -541,7 +539,7 @@ $ofertat = $db->query("
             </div>
 
             <div class="footer-links">
-                <h4>Linqe të Shpejta</h4>
+                <h4>Lidhje të shpejta</h4>
 
                 <a href="#ballina">Ballina</a>
                 <a href="#destinacionet">Destinacionet</a>
@@ -589,7 +587,7 @@ $ofertat = $db->query("
         </div>
     </footer>
 
-    <!-- JAVASCRIPT -->
     <script src="script.js" defer></script>
+    <script src="calendar.js" defer></script>
 </body>
 </html>

@@ -30,6 +30,10 @@ if ($loggedUser = current_user()) {
 $error = '';
 $email = '';
 
+// Lexo mesazhin nje here dhe fshije nga sesioni
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+
 // Procesi i autentikimit
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -84,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>LUNÉA Voyages | Kyçu</title>
 
     <!-- CSS Link -->
-    <link rel="stylesheet" href="assets/auth.css">
+    <link rel="stylesheet" href="assets/auth.css?v=2">
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -125,6 +129,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <p>Kyçu për të vazhduar në sistem dhe për të eksploruar botën me ne.</p>
                     </div>
 
+                    <!-- Mesazhi i suksesit -->
+                    <?php if ($flash && $flash[1] === 'ok'): ?>
+                        <div class="auth-success" role="status">
+                            <i class="bx bx-check-circle"></i>
+                            <?= e($flash[0]) ?>
+                        </div>
+                    <?php endif; ?>
+
                     <!-- Mesazhi i gabimit -->
                     <?php if ($error !== ''): ?>
                         <div class="auth-error" role="alert">
@@ -139,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         <!-- Email -->
                         <div class="field">
-                            <label for="email">Email adresa</label>
+                            <label for="email">Adresa e email-it</label>
 
                             <div class="input-wrap">
                                 <i class="bx bx-envelope"></i>
@@ -160,6 +172,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </button>
                             </div>
                         </div>
+
+                        <a href="forgot-password.php" class="forgot-link">Keni harruar fjalëkalimin?</a>
 
                         <!-- Butoni i kycjes -->
                         <button type="submit" class="auth-submit" data-loading="Duke u kyçur...">
